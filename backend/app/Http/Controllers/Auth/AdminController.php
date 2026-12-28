@@ -34,6 +34,7 @@ class AdminController extends Controller
 
         return response()
             ->view('admin.home.auth.admin-login')
+            ->header('X-Bhuiyar-Session', 'controller-live')
             ->withCookie(cookie(
                 'bhuiyar_hutt_session',
                 $session->getId(),
