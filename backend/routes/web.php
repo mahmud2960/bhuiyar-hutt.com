@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\StorefrontController;
@@ -112,6 +111,9 @@ Route::get('/blog-details/{slug}', [
 ]);
 
 // Return Process
+// Keep the legacy link compatible with the React storefront's refund page.
+Route::redirect('/return/process', '/refund');
+
 Route::get('/return/process', [
     App\Http\Controllers\Frontend\FrontendController::class,
     'productReturnProcess'
