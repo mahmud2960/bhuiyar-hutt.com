@@ -18,10 +18,10 @@ return [
     |
     */
 
-    // The admin login and CSRF protection require a persistent session store.
-    // Keep the production storefront on the local file driver even when a
-    // hosting panel exposes an empty or stale SESSION_DRIVER value.
-    'driver' => 'file',
+    // The hosting account may not consistently preserve Laravel's session
+    // files, so keep the admin CSRF/session state in Laravel's encrypted
+    // cookie store. APP_KEY must remain stable in production.
+    'driver' => 'cookie',
 
     /*
     |--------------------------------------------------------------------------
