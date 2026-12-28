@@ -18,9 +18,10 @@ return [
     |
     */
 
-    // Never silently disable web sessions when a hosting environment exposes
-    // SESSION_DRIVER as an empty/null value. Admin CSRF relies on persistence.
-    'driver' => env('SESSION_DRIVER') ?: 'file',
+    // The admin login and CSRF protection require a persistent session store.
+    // Keep the production storefront on the local file driver even when a
+    // hosting panel exposes an empty or stale SESSION_DRIVER value.
+    'driver' => 'file',
 
     /*
     |--------------------------------------------------------------------------
