@@ -18,10 +18,8 @@ return [
     |
     */
 
-    // The hosting account may not consistently preserve Laravel's session
-    // files, so keep the admin CSRF/session state in Laravel's encrypted
-    // cookie store. APP_KEY must remain stable in production.
-    'driver' => 'cookie',
+    // Keep admin CSRF/session state in the persistent file store.
+    'driver' => 'file',
 
     /*
     |--------------------------------------------------------------------------

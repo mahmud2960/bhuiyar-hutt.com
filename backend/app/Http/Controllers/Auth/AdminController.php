@@ -24,7 +24,26 @@ class AdminController extends Controller
 
     public function showAdminLoginForm()
     {
-        return view('admin.home.auth.admin-login');
+        // Some shared hosts omit the session Set-Cookie header when the
+        // response is rendered through their PHP handler. Start the session
+        // explicitly and attach the identifier so the login CSRF token can be
+        // matched on the following POST request.
+        $session = request()->session();
+        $session->start();
+
+        return response()
+            ->view('admin.home.auth.admin-login')
+            ->withCookie(cookie(
+                config('session.cookie'),
+                $session->getId(),
+                config('session.lifetime'),
+                config('session.path', '/'),
+                config('session.domain'),
+                (bool) config('session.secure'),
+                (bool) config('session.http_only', true),
+                false,
+                config('session.same_site', 'lax')
+            ));
     }
 
     public function dashboard(Request $request, AdminDashboardOverview $dashboardOverview)
