@@ -495,7 +495,16 @@ jobs:
           )
           ftp.prot_p()
 
+          # cPanel FTP accounts may expose either the assigned directory
+          # itself or the account home. Always target the domain document root
+          # when public_html is visible, while remaining compatible with an
+          # account already jailed to public_html.
           root = ftp.pwd()
+          try:
+              ftp.cwd("public_html")
+              root = ftp.pwd()
+          except ftplib.error_perm:
+              ftp.cwd(root)
 
           def ensure_directory(directory):
               ftp.cwd(root)

@@ -19,7 +19,7 @@ return [
     */
 
     // Keep admin CSRF/session state in the persistent file store.
-    'driver' => 'file',
+    'driver' => 'file', // persistent admin login session
 
     /*
     |--------------------------------------------------------------------------
