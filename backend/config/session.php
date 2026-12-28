@@ -127,10 +127,9 @@ return [
     |
     */
 
-    'cookie' => env(
-        'SESSION_COOKIE',
-        Str::slug(env('APP_NAME', 'laravel'), '_').'_session'
-    ),
+    // Do not allow an empty SESSION_COOKIE value from a hosting panel to
+    // disable the login session cookie.
+    'cookie' => 'bhuiyar_hutt_session',
 
     /*
     |--------------------------------------------------------------------------
