@@ -24,6 +24,7 @@ class AdminController extends Controller
 
     public function showAdminLoginForm()
     {
+        // Bhuiyar Hutt production login must always issue its session cookie.
         // Some shared hosts omit the session Set-Cookie header when the
         // response is rendered through their PHP handler. Start the session
         // explicitly and attach the identifier so the login CSRF token can be
