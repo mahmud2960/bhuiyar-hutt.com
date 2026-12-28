@@ -35,15 +35,15 @@ class AdminController extends Controller
         return response()
             ->view('admin.home.auth.admin-login')
             ->withCookie(cookie(
-                config('session.cookie'),
+                'bhuiyar_hutt_session',
                 $session->getId(),
-                config('session.lifetime'),
-                config('session.path', '/'),
-                config('session.domain'),
-                (bool) config('session.secure'),
-                (bool) config('session.http_only', true),
+                120,
+                '/',
+                null,
+                true,
+                true,
                 false,
-                config('session.same_site', 'lax')
+                'lax'
             ));
     }
 
