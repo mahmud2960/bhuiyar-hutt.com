@@ -1,0 +1,29 @@
+.storefront-cart-float {
+  position: fixed;
+  inset: 50% env(safe-area-inset-right, 0px) auto auto;
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  gap: 3px;
+  min-width: 68px;
+  min-height: 48px;
+  padding: 10px 8px;
+  transform: translateY(-50%);
+  border-radius: 10px 0 0 10px;
+  background: var(--market-accent, #ff8724);
+  box-shadow: 0 6px 20px #182b312b;
+  color: #211405;
+  font-size: .8rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.storefront-cart-float:hover { filter: brightness(1.06); }
+.storefront-cart-float:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+
+@media (max-width: 767px) {
+  .storefront-cart-float { min-width: 48px; padding: 7px 5px; font-size: .68rem; }
+  .storefront-cart-float svg { width: 20px; height: 20px; }
+}

@@ -1,0 +1,75 @@
+# macOS and editor files
+.DS_Store
+**/.DS_Store
+.idea/
+.vscode/
+*.swp
+.frontend-git-backup/
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+
+# Dependencies
+**/vendor/
+**/node_modules/
+
+# Laravel runtime and generated files
+backend/public/hot
+backend/public/storage
+backend/storage/*.key
+backend/storage/logs/*
+backend/storage/framework/cache/data/*
+backend/storage/framework/sessions/*
+backend/storage/framework/testing/*
+backend/storage/framework/views/*
+backend/bootstrap/cache/*.php
+
+# Frontend build output
+frontend/dist/
+frontend/dist-ssr/
+
+# Logs and local tooling state
+*.log
+**/error_log
+*.local
+.ftp-deploy-sync-state.json
+**/.ftp-deploy-sync-state.json
+.phpunit.result.cache
+backend/.ftpquota
+backend/MASEMART_DEPLOY_REPORT.txt
+
+# Backups and deployment archives
+*.zip
+*.tar
+*.tar.gz
+*.rar
+
+# Local database exports (may contain customer/private data)
+*.sql
+!backend/database/manual/incomplete-orders.sql
+!/backend/database/manual/order-ip-logs.sql
+!/backend/database/manual/order-device-logs.sql
+!/backend/database/manual/order-sms-settings.sql
+!/backend/database/manual/storefront-theme.sql
+!/backend/database/manual/order-meta-purchases.sql
+!/backend/database/manual/meta-capi-settings.sql
+!/backend/database/manual/nittoz-dropshipping.sql
+!/backend/database/manual/market-home-products.sql
+!/backend/database/manual/ga4-server-tracking.sql
+
+# Production uploads: kept only on the hosting server; never deploy from Git
+backend/public/product/images/
+backend/public/galleryImage/
+backend/public/setting/
+backend/public/offer/
+backend/public/category/
+backend/public/blogs/
+backend/public/avatar/
+

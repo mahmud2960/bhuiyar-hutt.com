@@ -1,0 +1,33 @@
+-- Import into the existing Masemart database before deploying incomplete-order code.
+-- Existing products and orders are not changed.
+CREATE TABLE IF NOT EXISTS `incomplete_orders` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `public_token` CHAR(36) NOT NULL,
+  `source` VARCHAR(24) NOT NULL,
+  `source_key` CHAR(64) NOT NULL,
+  `active_key` CHAR(64) NULL,
+  `source_path` VARCHAR(2048) NULL,
+  `landing_page_id` BIGINT UNSIGNED NULL,
+  `name` VARCHAR(255) NOT NULL,
+  `phone` VARCHAR(20) NOT NULL,
+  `address` TEXT NULL,
+  `delivery_area` SMALLINT UNSIGNED NULL,
+  `items` JSON NOT NULL,
+  `estimated_total` DECIMAL(10,2) NULL,
+  `status` VARCHAR(20) NOT NULL DEFAULT 'active',
+  `order_id` BIGINT UNSIGNED NULL,
+  `ip` VARCHAR(45) NULL,
+  `last_activity_at` TIMESTAMP NULL,
+  `converted_at` TIMESTAMP NULL,
+  `created_at` TIMESTAMP NULL,
+  `updated_at` TIMESTAMP NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `incomplete_orders_public_token_unique` (`public_token`),
+  UNIQUE KEY `incomplete_orders_active_key_unique` (`active_key`),
+  KEY `incomplete_orders_source_key_index` (`source_key`),
+  KEY `incomplete_orders_landing_page_id_index` (`landing_page_id`),
+  KEY `incomplete_orders_phone_index` (`phone`),
+  KEY `incomplete_orders_status_index` (`status`),
+  KEY `incomplete_orders_order_id_index` (`order_id`),
+  KEY `incomplete_orders_last_activity_at_index` (`last_activity_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

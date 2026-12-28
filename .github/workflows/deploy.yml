@@ -1,0 +1,549 @@
+
+name: Deploy Masemart to EBN Hosting
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      order_ip_tables_imported:
+        description: 'Confirm order-ip-logs.sql was imported into the live Masemart database'
+        type: boolean
+        default: false
+      order_device_tables_imported:
+        description: 'Confirm order-device-logs.sql was imported into the live Masemart database'
+        type: boolean
+        default: false
+      order_sms_settings_imported:
+        description: 'Confirm order-sms-settings.sql was imported into the live Masemart database'
+        type: boolean
+        default: false
+      storefront_theme_columns_imported:
+        description: 'Confirm storefront-theme.sql added both settings columns to the live Masemart database'
+        type: boolean
+        default: false
+      meta_capi_tables_imported:
+        description: 'Confirm both order-meta-purchases.sql and meta-capi-settings.sql were imported into the live Masemart database'
+        type: boolean
+        default: false
+      nittoz_tables_imported:
+        description: 'Confirm nittoz-dropshipping.sql was imported into the live Masemart database'
+        type: boolean
+        default: false
+      market_home_products_imported:
+        description: 'Confirm market-home-products.sql was imported into the live Masemart database'
+        type: boolean
+        default: false
+      ga4_server_tracking_imported:
+        description: 'Confirm ga4-server-tracking.sql was imported into the live Masemart database'
+        type: boolean
+        default: false
+      admin_panel_logo_imported:
+        description: 'Confirm admin-panel-logo.sql was imported into the live Masemart database'
+        type: boolean
+        default: false
+      incomplete_orders_imported:
+        description: 'Confirm incomplete-orders.sql was imported into the live Masemart database'
+        type: boolean
+        default: false
+      site_name_imported:
+        description: 'Confirm site-name.sql was imported into the live database'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: masemart-production-deployment
+  cancel-in-progress: false
+
+jobs:
+  incremental-deploy:
+    name: Safe incremental FTP deployment
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: github.ref == 'refs/heads/main'
+
+    env:
+      INITIAL_DEPLOYED_COMMIT: ${{ vars.MASEMART_DEPLOYED_COMMIT }}
+      DEPLOY_DRY_RUN: "false"
+
+    steps:
+      - name: Checkout latest main branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Detect pending changes
+        id: changes
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          ORDER_IP_TABLES_IMPORTED: ${{ inputs.order_ip_tables_imported }}
+          ORDER_DEVICE_TABLES_IMPORTED: ${{ inputs.order_device_tables_imported }}
+          ORDER_SMS_SETTINGS_IMPORTED: ${{ inputs.order_sms_settings_imported }}
+          STOREFRONT_THEME_COLUMNS_IMPORTED: ${{ inputs.storefront_theme_columns_imported }}
+          META_CAPI_TABLES_IMPORTED: ${{ inputs.meta_capi_tables_imported }}
+          NITTOZ_TABLES_IMPORTED: ${{ inputs.nittoz_tables_imported }}
+          MARKET_HOME_PRODUCTS_IMPORTED: ${{ inputs.market_home_products_imported }}
+          GA4_SERVER_TRACKING_IMPORTED: ${{ inputs.ga4_server_tracking_imported }}
+          ADMIN_PANEL_LOGO_IMPORTED: ${{ inputs.admin_panel_logo_imported }}
+          INCOMPLETE_ORDERS_IMPORTED: ${{ inputs.incomplete_orders_imported }}
+          SITE_NAME_IMPORTED: ${{ inputs.site_name_imported }}
+        run: |
+          python <<'PY'
+          import os
+          import ssl
+          import ftplib
+          import subprocess
+          import io
+          import json
+          import re
+
+          def git(*args):
+              return subprocess.check_output(
+                  ["git", *args]
+              ).decode().strip()
+
+          ftp = ftplib.FTP_TLS(
+              context=ssl.create_default_context(),
+              timeout=60
+          )
+
+          def check_ftp(message, operation, *args):
+              try:
+                  return operation(*args)
+              except ssl.SSLCertVerificationError:
+                  print("::error::FTPS certificate verification failed. Check the hostname with EBN Hosting.")
+                  raise SystemExit(1)
+              except ftplib.all_errors as error:
+                  print(f"::error::{message} ({type(error).__name__})")
+                  raise SystemExit(1)
+
+          for key in ("FTP_SERVER", "FTP_USERNAME", "FTP_PASSWORD"):
+              if not os.environ[key]:
+                  raise SystemExit(f"::error::Missing GitHub secret: {key}")
+
+          check_ftp("Cannot connect to the FTPS server on port 21.", ftp.connect, os.environ["FTP_SERVER"], 21)
+          check_ftp("FTPS login failed.", ftp.login, os.environ["FTP_USERNAME"], os.environ["FTP_PASSWORD"])
+          check_ftp("Cannot secure the FTPS data connection.", ftp.prot_p)
+
+          marker = ".masemart-deployed-commit"
+          buffer = io.BytesIO()
+
+          try:
+              ftp.retrbinary(
+                  "RETR " + marker,
+                  buffer.write
+              )
+              base = buffer.getvalue().decode().strip()
+          except ftplib.error_perm as error:
+              if not str(error).startswith("550"):
+                  raise
+              base = os.environ["INITIAL_DEPLOYED_COMMIT"]
+              if not base:
+                  print("::error::Deployment marker unavailable. Set MASEMART_DEPLOYED_COMMIT only after verifying the production baseline.")
+                  raise SystemExit(1)
+
+          ftp.quit()
+
+          if not re.fullmatch(r"[0-9a-f]{7,40}", base):
+              raise SystemExit("Invalid deployment baseline")
+
+          base = git("rev-parse", base + "^{commit}")
+          head = git("rev-parse", "HEAD")
+
+          subprocess.run(
+              ["git", "merge-base", "--is-ancestor", base, head],
+              check=True
+          )
+
+          raw = subprocess.check_output([
+              "git", "diff",
+              "--no-renames",
+              "--name-only",
+              "-z",
+              base, head
+          ])
+
+          changed = [
+              p.decode()
+              for p in raw.split(b"\0")
+              if p
+          ]
+
+          print("Last deployed commit:", base)
+          print("Current commit:", head)
+
+          for path in changed:
+              print("Changed:", path)
+
+          dependency_files = {
+              "backend/composer.json",
+              "backend/composer.lock"
+          }
+
+          if dependency_files.intersection(changed):
+              raise SystemExit(
+                  "Composer dependencies changed. "
+                  "Manual dependency deployment required."
+              )
+
+          migrations = [
+              p for p in changed
+              if p.startswith("backend/database/migrations/")
+          ]
+          if migrations:
+              reviewed_migrations = {
+                  ("backend/database/migrations/2026_12_05_000001_create_order_ip_tables.php",): (
+                      "904588041964f13e324a958305313ed27261e942", "ORDER_IP_TABLES_IMPORTED", "Order IP Logs"
+                  ),
+                  ("backend/database/migrations/2026_12_06_000001_create_order_device_tables.php",): (
+                      "2ec5295c6569e7f3d66c15f610d54edbd36e9d37", "ORDER_DEVICE_TABLES_IMPORTED", "Order Device Logs"
+                  ),
+                  ("backend/database/migrations/2026_12_06_000002_create_order_sms_settings_table.php",): (
+                      "adea53cca1fc5a82fff9bc0ef3ff34b0e3a4e35e", "ORDER_SMS_SETTINGS_IMPORTED", "Order Confirmation SMS"
+                  ),
+                  (
+                      "backend/database/migrations/2026_12_08_000001_add_storefront_theme_to_general_settings.php",
+                      "backend/database/migrations/2026_12_08_000002_add_market_product_actions_to_general_settings.php",
+                  ): (
+                      "b5c6a7325bdd00431b463b4395f5cce9175b586b", "STOREFRONT_THEME_COLUMNS_IMPORTED", "Masemart Market storefront"
+                  ),
+                  (
+                      "backend/database/migrations/2026_12_08_000003_create_order_meta_purchases_table.php",
+                      "backend/database/migrations/2026_12_08_000004_create_meta_capi_settings_table.php",
+                  ): (
+                      "977c0b7b2397462d7042ced2a6a7a84a52db3d38", "META_CAPI_TABLES_IMPORTED", "Manual Meta Purchase and CAPI settings"
+                  ),
+                  ("backend/database/migrations/2026_12_10_000001_create_nittoz_dropshipping_tables.php",): (
+                      "7ce2c09a9ed33dd223453b973b709afdccb735d1", "NITTOZ_TABLES_IMPORTED", "Nittoz dropshipping"
+                  ),
+                  ("backend/database/migrations/2026_12_12_000001_add_market_home_products_to_general_settings.php",): (
+                      "9cc6df93a07b08618bf482417d802c146069664e", "MARKET_HOME_PRODUCTS_IMPORTED", "Market homepage products"
+                  ),
+                  ("backend/database/migrations/2026_12_20_000001_create_ga4_server_tracking_tables.php",): (
+                      "3e96858a20259d1ad12de91529b0d9871972c3e3", "GA4_SERVER_TRACKING_IMPORTED", "Direct GA4 server tracking"
+                  ),
+                  ("backend/database/migrations/2026_12_21_000001_add_admin_logo_to_general_settings.php",): (
+                      "bf345f5c1ca4b1ab3510243cb2cbde9e333061e3", "ADMIN_PANEL_LOGO_IMPORTED", "Admin panel logo"
+                  ),
+                  ("backend/database/migrations/2026_12_27_000001_create_incomplete_orders_table.php",): (
+                      "0b50c97a9044e0e2f1c8e0129dbad9157be2922b", "INCOMPLETE_ORDERS_IMPORTED", "Incomplete order recovery"
+                  ),
+                  ("backend/database/migrations/2026_12_28_000002_add_site_name_to_general_settings.php",): (
+                      "ffe1eefd3befa67b67b2e9205b6b72bdcd5a2b78", "SITE_NAME_IMPORTED", "Dynamic site branding"
+                  ),
+              }
+              release = reviewed_migrations.get(tuple(sorted(migrations)))
+              if not release or os.environ["GITHUB_EVENT_NAME"] != "workflow_dispatch":
+                  raise SystemExit("Database migration changed. Manual review required.")
+              reviewed_release, confirmation, label = release
+              if (
+                  os.environ.get(confirmation) != "true"
+                  or subprocess.run([
+                      "git", "diff", "--quiet", reviewed_release, head,
+                      "--", "backend/", "frontend/"
+                  ]).returncode != 0
+              ):
+                  raise SystemExit("Database migration changed. Manual review required.")
+              print(f"Approved {label} release: production SQL import confirmed by operator.")
+
+          frontend_changed = any(
+              p.startswith("frontend/")
+              for p in changed
+          )
+
+          with open("/tmp/masemart-changes.json", "w") as f:
+              json.dump({
+                  "base": base,
+                  "head": head,
+                  "changed": changed,
+                  "frontend_changed": frontend_changed
+              }, f)
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(
+                  "frontend_changed="
+                  + str(frontend_changed).lower()
+                  + "\n"
+              )
+          PY
+
+      - name: Set up Node.js
+        if: steps.changes.outputs.frontend_changed == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build storefront only when changed
+        if: steps.changes.outputs.frontend_changed == 'true'
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Upload changed files only
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          python <<'PY'
+          import os
+          import ssl
+          import ftplib
+          import io
+          import json
+          from pathlib import Path, PurePosixPath
+
+          with open("/tmp/masemart-changes.json") as f:
+              plan = json.load(f)
+
+          dry_run = (
+              os.environ.get("DEPLOY_DRY_RUN", "true")
+              .lower() != "false"
+          )
+
+          backend = Path("backend")
+
+          allowed_prefixes = (
+              "app/",
+              "routes/",
+              "resources/views/",
+              "resources/lang/",
+              "lang/",
+              "config/",
+              "public/assets/",
+              "public/backend/",
+              "public/css/",
+              "public/js/"
+          )
+
+          protected_prefixes = (
+              "storage/",
+              "vendor/",
+              "database/",
+              "tests/",
+              "bootstrap/cache/",
+              "public/product/",
+              "public/galleryImage/",
+              "public/category/",
+              "public/setting/",
+              "public/offer/",
+              "public/blogs/",
+              "public/avatar/",
+              "public/storage/",
+              "public/.well-known/"
+          )
+
+          protected_names = {
+              ".env",
+              ".htaccess",
+              ".user.ini",
+              "php.ini",
+              "error_log",
+              ".DS_Store"
+          }
+
+          protected_extensions = {
+              ".sql", ".zip", ".key",
+              ".pem", ".log", ".bak"
+          }
+
+          def protected(path):
+              parts = PurePosixPath(path).parts
+
+              if any(
+                  part.startswith(".")
+                  or part in protected_names
+                  for part in parts
+              ):
+                  return True
+
+              if Path(path).suffix.lower() in protected_extensions:
+                  return True
+
+              if path.startswith(protected_prefixes):
+                  return True
+
+              return False
+
+          uploads = set()
+          blocked = []
+
+          for path in plan["changed"]:
+
+              if not path.startswith("backend/"):
+                  continue
+
+              relative = path.removeprefix("backend/")
+              source = backend / relative
+
+              if protected(relative):
+                  print("Protected, skipped:", relative)
+                  continue
+
+              if relative.startswith("public/storefront/"):
+                  if plan["frontend_changed"]:
+                      continue
+
+              if not relative.startswith(allowed_prefixes):
+                  blocked.append(relative)
+                  continue
+
+              if not source.exists():
+                  print("Deletion skipped:", relative)
+                  continue
+
+              if source.is_symlink() or not source.is_file():
+                  raise SystemExit(
+                      "Unsafe source file: " + relative
+                  )
+
+              uploads.add(relative)
+
+          if blocked:
+              print("Files requiring manual review:")
+              for path in blocked:
+                  print(path)
+              raise SystemExit("Unsupported deployment paths")
+
+          if plan["frontend_changed"]:
+              storefront = backend / "public/storefront"
+
+              if not (storefront / "index.html").is_file():
+                  raise SystemExit(
+                      "Expected storefront build not found"
+                  )
+
+              for source in storefront.rglob("*"):
+                  if source.is_symlink():
+                      raise SystemExit("Unexpected build symlink")
+
+                  if source.is_file():
+                      relative = source.relative_to(
+                          backend
+                      ).as_posix()
+
+                      if protected(relative):
+                          raise SystemExit(
+                              "Protected build path: " + relative
+                          )
+
+                      uploads.add(relative)
+
+          # Install the new dependencies before updating their callers. Add the
+          # sidebar link after its named route exists and keep storefront HTML last.
+          support_files = {
+              "app/Support/CheckoutGuard.php",
+              "app/Support/OrderIp.php",
+              "app/Http/Middleware/CheckOrderIp.php",
+              "app/Http/Middleware/VerifyCheckoutBrowser.php",
+              "app/Http/Controllers/Admin/OrderIpLogController.php",
+              "config/checkout_guard.php",
+              "public/js/checkout-guard.js",
+              "resources/views/admin/customer/order-block-action.blade.php",
+              "resources/views/admin/customer/order-connection-patterns.blade.php",
+              "resources/views/admin/customer/order-ip-logs.blade.php"
+          }
+
+          def upload_priority(path):
+              if path in support_files:
+                  return 0
+              if path == "resources/views/admin/includes/sidebar.blade.php":
+                  return 2
+              if path == "public/storefront/index.html":
+                  return 3
+              return 1
+
+          uploads = sorted(
+              uploads,
+              key=lambda path: (upload_priority(path), path)
+          )
+
+          print("Total files to upload:", len(uploads))
+          print("Dry run:", dry_run)
+
+          for path in uploads:
+              print("Planned upload:", path)
+
+          if dry_run:
+              print("DRY RUN: No hosting files modified.")
+              raise SystemExit(0)
+
+          ftp = ftplib.FTP_TLS(
+              context=ssl.create_default_context(),
+              timeout=60
+          )
+
+          ftp.connect(os.environ["FTP_SERVER"], 21)
+          ftp.login(
+              os.environ["FTP_USERNAME"],
+              os.environ["FTP_PASSWORD"]
+          )
+          ftp.prot_p()
+
+          root = ftp.pwd()
+
+          def ensure_directory(directory):
+              ftp.cwd(root)
+
+              for part in PurePosixPath(directory).parts:
+                  if part in ("", "."):
+                      continue
+
+                  if part == "..":
+                      raise SystemExit("Unsafe directory")
+
+                  try:
+                      ftp.cwd(part)
+                  except ftplib.error_perm as error:
+                      if not str(error).startswith("550"):
+                          raise
+                      ftp.mkd(part)
+                      ftp.cwd(part)
+
+          for relative in uploads:
+              source = backend / relative
+              remote = PurePosixPath(relative)
+
+              ensure_directory(str(remote.parent))
+
+              print("Uploading:", relative)
+
+              with source.open("rb") as f:
+                  ftp.storbinary(
+                      "STOR " + remote.name,
+                      f
+                  )
+
+              print("Uploaded:", relative)
+
+          # Save the commit only after every upload succeeds.
+          ftp.cwd(root)
+
+          ftp.storbinary(
+              "STOR .masemart-deployed-commit",
+              io.BytesIO(
+                  (plan["head"] + "\n").encode()
+              )
+          )
+
+          ftp.quit()
+
+          print("Deployment completed successfully.")
+          print("Uploaded files:", len(uploads))
+          print("Deployed commit:", plan["head"])
+          PY

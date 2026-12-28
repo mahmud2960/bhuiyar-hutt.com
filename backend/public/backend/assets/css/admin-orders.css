@@ -1,0 +1,317 @@
+.admin-glass .order-glass-select {
+    --order-select-tone: 89, 75, 180;
+    --order-select-ink: #38276e;
+    width: auto;
+    max-width: 100%;
+    min-height: 36px;
+    padding-inline-start: .8rem;
+    color: var(--order-select-ink);
+    font-weight: 700;
+    border: 1px solid rgba(var(--order-select-tone), .27);
+    border-radius: 12px;
+    background-color: #f7f7ff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%233c3a62' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8'/%3E%3C/svg%3E"), linear-gradient(145deg, rgba(255,255,255,.84), rgba(var(--order-select-tone), .13));
+    background-position: right .7rem center, center;
+    background-size: 15px 12px, 100% 100%;
+    background-repeat: no-repeat;
+    box-shadow: inset 0 1px 0 #fff, 0 3px 9px rgba(var(--order-select-tone), .13);
+    cursor: pointer;
+}
+.admin-glass .order-row-status { min-width: 10.75rem; }
+.admin-glass :is(.order-row-status, .order-status-trigger):is([data-current-status="pending"], [data-current-status="pending payment"], [data-current-status="hold"]) {
+    --order-select-tone: 194, 127, 18;
+    --order-select-ink: #744600;
+}
+.admin-glass :is(.order-row-status, .order-status-trigger):is([data-current-status="delivered"], [data-current-status="paid"], [data-current-status="complete"]) {
+    --order-select-tone: 27, 144, 104;
+    --order-select-ink: #07543e;
+}
+.admin-glass :is(.order-row-status, .order-status-trigger):is([data-current-status="cancel"], [data-current-status="return"], [data-current-status="damage"], [data-current-status="missing"]) {
+    --order-select-tone: 192, 53, 101;
+    --order-select-ink: #8c2350;
+}
+.admin-glass .order-glass-select:is(:hover, :focus) { border-color: rgba(var(--order-select-tone), .65); }
+.admin-glass .order-glass-select:focus-visible { outline: 2px solid var(--order-select-ink); outline-offset: 2px; }
+.admin-glass .order-glass-select option { color: #26314c; background-color: #fff; }
+.admin-glass .order-bulk-toolbar {
+    --bulk-control-height: 40px;
+    --bulk-control-font-size: .83rem;
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #e1dff0;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(255,255,255,.92), rgba(241,239,251,.72));
+}
+.admin-glass .order-bulk-group { min-width: 0; max-width: 100%; }
+.admin-glass .order-bulk-group--delete { margin-inline-start: auto; }
+.admin-glass .order-bulk-label {
+    display: block;
+    margin: 0 0 5px 2px;
+    color: #4c5571;
+    font-size: .68rem;
+    font-weight: 750;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+.admin-glass :is(.order-bulk-buttons, .order-bulk-status) { display: flex; align-items: center; gap: 6px; }
+.admin-glass .order-bulk-buttons { flex-wrap: wrap; }
+.admin-glass .order-bulk-toolbar :is(.order-bulk-button, .order-bulk-status > select) {
+    box-sizing: border-box;
+    min-height: var(--bulk-control-height);
+    padding: .45rem .68rem;
+    border-radius: 9px;
+    font-size: var(--bulk-control-font-size);
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+.admin-glass .order-bulk-status > select {
+    flex: 1 1 auto;
+    min-width: 0;
+    box-shadow: none;
+}
+.admin-glass .order-bulk-toolbar .order-bulk-status > select { padding-inline-end: 2rem; }
+.admin-glass .order-bulk-button {
+    --bulk-ink: #37415d;
+    --bulk-fill: #fff;
+    --bulk-border: #d7d9e8;
+    --bulk-hover: #ececf7;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .35rem;
+    border: 1px solid var(--bulk-border);
+    background: var(--bulk-fill);
+    color: var(--bulk-ink);
+}
+.admin-glass .order-bulk-button > i { font-size: 1rem; }
+.admin-glass .order-bulk-button:hover { background: var(--bulk-hover); }
+.admin-glass .order-bulk-button:focus-visible { outline: 2px solid #5b47b5; outline-offset: 2px; }
+.admin-glass .order-bulk-button--pending { --bulk-ink: #155680; --bulk-fill: #ecf8ff; --bulk-border: #c5e3f3; --bulk-hover: #dceffc; }
+.admin-glass .order-bulk-button--hold { --bulk-ink: #724a0f; --bulk-fill: #fff5df; --bulk-border: #f0dcb5; --bulk-hover: #fcebc5; }
+.admin-glass .order-bulk-button--cancel { --bulk-ink: #973958; --bulk-fill: #fdf0f5; --bulk-border: #efd2de; --bulk-hover: #f9dfe9; }
+.admin-glass .order-bulk-button--apply { --bulk-ink: #fff; --bulk-fill: #5141ad; --bulk-border: #5141ad; --bulk-hover: #40318f; }
+.admin-glass .order-bulk-button--delete { --bulk-ink: #a1203e; --bulk-fill: #fff; --bulk-border: #ebc2cf; --bulk-hover: #fce7ee; }
+.admin-glass .order-select-hit { display: inline-flex; align-items: center; justify-content: center; margin: 0; cursor: pointer; }
+.admin-glass .orders-mobile-wrap { overflow-x: auto; }
+.admin-glass .orders-page-column { min-width: 0; }
+.admin-glass :is(.order-scroll-hint, .order-table-mobile-ds) { display: none; }
+.admin-glass .orders-pending-wrap { margin-top: 1rem; }
+.admin-glass .orders-pending-table .order-pending-image { display: none; }
+.admin-glass .orders-mobile-table .orders-product-image { width: 54px; height: 54px; object-fit: contain; padding: 4px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; }
+.admin-glass :is(.order-panel-toggle, .order-status-dropdown, .order-row-status, .orders-bulk-actions, .orders-mobile-filters, #all-order-user-filter, #all-order-date-filter)[hidden] { display: none !important; }
+.admin-glass .order-mobile-panel-heading { display: none; }
+.admin-glass .order-image-placeholder { display: inline-grid; place-items: center; color: #627193; font-size: 1.35rem; }
+.admin-glass .order-status-dropdown { width: 10.75rem; max-width: 100%; }
+.admin-glass .order-status-trigger {
+    --order-select-tone: 89, 75, 180;
+    --order-select-ink: #38276e;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .65rem;
+    width: 100%;
+    min-height: 38px;
+    padding: 6px 8px 6px 10px;
+    border: 1px solid rgba(var(--order-select-tone), .28);
+    border-radius: 11px;
+    color: var(--order-select-ink);
+    background: linear-gradient(145deg, #fff, rgba(var(--order-select-tone), .15));
+    box-shadow: inset 0 1px 0 #fff, 0 3px 9px rgba(var(--order-select-tone), .12);
+    font-weight: 700;
+    text-align: start;
+    cursor: pointer;
+}
+.admin-glass .order-status-trigger:hover { border-color: rgba(var(--order-select-tone), .65); }
+.admin-glass .order-status-trigger:focus-visible { outline: 2px solid var(--order-select-ink); outline-offset: 2px; }
+.admin-glass .order-status-trigger[aria-expanded="true"] .order-status-edit i { transform: rotate(180deg); }
+.admin-glass .order-status-current { display: inline-flex; align-items: center; gap: .42rem; }
+.admin-glass .order-status-current::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    border-radius: 50%;
+    background: rgb(var(--order-select-tone));
+}
+.admin-glass .order-status-edit {
+    display: inline-flex;
+    align-items: center;
+    gap: .2rem;
+    padding: .24rem .45rem;
+    border-radius: 7px;
+    background: rgba(255,255,255,.78);
+    font-size: .76rem;
+    white-space: nowrap;
+}
+
+.admin-glass .order-status-options {
+    position: fixed;
+    inset: auto;
+    z-index: 1060;
+    max-height: 13rem;
+    margin: 0;
+    padding: 4px;
+    border: 1px solid #d3cee9;
+    border-radius: 11px;
+    background: linear-gradient(145deg, #fff, #eeeafa);
+    box-shadow: 0 4px 12px rgba(25,19,62,.12);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    list-style: none;
+}
+.admin-glass .order-status-options[hidden] { display: none !important; }
+.admin-glass .order-status-options button {
+    display: block;
+    width: 100%;
+    min-height: 37px;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #262044;
+    text-align: start;
+}
+.admin-glass .order-status-options button:is(:hover, :focus-visible):enabled { background: #e4dcf8; }
+.admin-glass .order-status-options button:focus-visible { outline: 2px solid #5141ae; outline-offset: -2px; }
+.admin-glass .order-status-options button:disabled { background: #eee8fa; color: #524b70; font-weight: 700; }
+.admin-glass .orders-mobile-table > tbody > .orders-empty > td {
+    padding: 1.1rem;
+    text-align: center;
+    color: #505d78;
+}
+
+/* Use the system picker on touch devices and in browsers without a styleable picker. */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+    @supports (appearance: base-select) and selector(select::picker(select)) {
+        .admin-glass .order-glass-select,
+        .admin-glass .order-glass-select::picker(select) { appearance: base-select; }
+        .admin-glass .order-glass-select {
+            gap: .55rem;
+            padding-inline-end: .7rem;
+            background-image: linear-gradient(145deg, rgba(255,255,255,.84), rgba(var(--order-select-tone), .13));
+            background-size: 100% 100%;
+        }
+        .admin-glass .order-bulk-toolbar .order-bulk-status > select { padding-inline-end: .68rem; }
+        .admin-glass .order-glass-select::picker-icon { color: var(--order-select-ink); }
+        .admin-glass .order-glass-select::picker(select) {
+            max-height: min(24rem, 55vh);
+            margin-block: 5px;
+            padding: 5px;
+            border: 1px solid rgba(var(--order-select-tone), .24);
+            border-radius: 13px;
+            background: rgba(247,248,255,.94);
+            backdrop-filter: blur(16px) saturate(135%);
+            box-shadow: 0 10px 28px rgba(35,32,73,.2);
+        }
+        .admin-glass .order-glass-select option {
+            padding: .48rem .62rem;
+            border-radius: 8px;
+            background-color: transparent;
+        }
+        .admin-glass .order-glass-select option:is(:checked, :hover, :focus-visible) {
+            color: var(--order-select-ink);
+            background-color: rgba(var(--order-select-tone), .14);
+        }
+    }
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+    .admin-glass .order-glass-select { min-height: 44px; font-size: 16px; }
+    .admin-glass .order-bulk-toolbar { --bulk-control-height: 44px; --bulk-control-font-size: 1rem; }
+}
+
+@media (max-width: 767px) {
+    .admin-glass .order-mobile-panel-heading { display: block; }
+    .admin-glass .order-mobile-panel-heading:has(> [hidden]) { display: none; }
+    .admin-glass .order-panel-toggle {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        width: 100%;
+        min-height: 44px;
+        padding: 7px 11px;
+        border: 1px solid #d4cdec;
+        border-radius: 11px;
+        background: linear-gradient(135deg, #fff, #eee9fc);
+        color: #39276d;
+        font-weight: 750;
+    }
+    .admin-glass .order-panel-toggle > i:last-child { margin-inline-start: auto; }
+    .admin-glass .order-panel-toggle[aria-expanded="true"] > i:last-child { transform: rotate(180deg); }
+    .admin-glass .order-bulk-toggle { margin-bottom: 10px; }
+    .admin-glass .order-status-options button { min-height: 44px; }
+    .admin-glass .orders-heading { align-items: flex-start !important; gap: 8px !important; }
+    .admin-glass .orders-heading-icon { flex-shrink: 0; }
+    .admin-glass .orders-heading .badge { flex-shrink: 0; padding-inline: .65rem !important; }
+    .admin-glass .orders-heading p { font-size: .8rem; }
+    .admin-glass .orders-pending-body { padding-inline: 12px; }
+    .admin-glass .orders-pending-body h5 { margin-bottom: .8rem !important; }
+    .admin-glass :is(.orders-mobile-filters, .orders-pending-body) .input-group > * { min-height: 44px; }
+    .admin-glass :is(.orders-mobile-filters, .orders-pending-body) .input-group .input-group-text { white-space: nowrap; }
+    .admin-glass .orders-date-inputs {
+        display: grid;
+        grid-template-columns: minmax(58px, auto) minmax(0, 1fr);
+        gap: 6px;
+    }
+    .admin-glass .orders-date-inputs.input-group > * {
+        width: auto;
+        min-width: 0;
+        margin: 0;
+        border-radius: 9px;
+    }
+    .admin-glass .orders-date-inputs .btn { display: inline-flex; justify-content: center; align-items: center; }
+    .admin-glass .orders-date-inputs button.btn { grid-column: 2; grid-row: 3; }
+    .admin-glass .orders-date-inputs a.btn { grid-column: 1; grid-row: 3; }
+    .admin-glass .orders-date-inputs .order-date-filter-text { display: inline !important; }
+
+    .admin-glass .order-bulk-toolbar { gap: 10px 14px; }
+
+    .admin-glass .order-scroll-hint { display: flex; align-items: center; gap: 6px; margin: 0 2px 7px; color: #465579; font-size: .8rem; }
+    .admin-glass .orders-mobile-wrap {
+        max-width: 100%;
+        overflow-x: auto;
+        overscroll-behavior-inline: contain;
+        border: 1px solid var(--mm-glass-border);
+        border-radius: 13px;
+    }
+    .admin-glass .orders-mobile-wrap:focus-visible { outline: 2px solid var(--mm-glass-focus); outline-offset: 2px; }
+    .admin-glass .orders-mobile-table { min-width: 70rem; }
+    .admin-glass .orders-pending-table { min-width: 76rem; }
+    .admin-glass .orders-pending-wrap { margin-top: 0; }
+    .admin-glass .orders-pending-table .order-pending-image { display: table-cell; }
+    .admin-glass .orders-mobile-table > thead th { white-space: nowrap; }
+    .admin-glass .orders-mobile-table :is(.order-table-desktop-meta, [data-order-cell="serial"], [data-order-cell="ds"]) { display: none; }
+    .admin-glass .order-table-mobile-ds { display: table; margin-bottom: 3px; }
+    .admin-glass .orders-mobile-table > tbody > tr > td { padding: 10px 8px; font-size: .82rem; }
+    .admin-glass .orders-mobile-table [data-order-cell="customer"] { min-width: 12rem; overflow-wrap: anywhere; }
+    .admin-glass .orders-mobile-table [data-order-cell="product"] { min-width: 8rem; overflow-wrap: anywhere; }
+    .admin-glass .orders-mobile-table [data-order-cell="date"] { white-space: nowrap; }
+    .admin-glass .orders-mobile-table .order-select-hit { width: 44px; height: 44px; }
+    .admin-glass .orders-mobile-table .order-select-hit input { width: 19px; height: 19px; margin: 0; accent-color: #5141ae; }
+    .admin-glass .orders-mobile-table :is(.order-row-status, .order-status-trigger, .fraud-check-btn, [data-order-cell="edit"] .btn) {
+        min-height: 44px;
+        white-space: nowrap;
+    }
+    .admin-glass .orders-mobile-table :is(.fraud-check-btn, [data-order-cell="edit"] .btn) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        border-radius: 10px;
+    }
+    .admin-glass :is(.orders-pagination, .orders-mobile-wrap + div) .pagination { flex-wrap: wrap; }
+    .admin-glass #fraudCheckModal .modal-footer .btn { min-height: 44px; }
+}
+
+@media (max-width: 479px) {
+    .admin-glass .orders-heading { padding-inline: 12px; }
+    .admin-glass .orders-heading-icon { display: none; }
+    .admin-glass .order-bulk-group:not(.order-bulk-group--delete) { flex: 1 1 100%; max-width: 100%; }
+    .admin-glass .order-bulk-buttons .order-bulk-button { flex: 1 0 auto; }
+}

@@ -1,0 +1,440 @@
+/* Masemart admin only. Keep checkout, invoices and storefront styles separate. */
+.admin-glass,
+.admin-glass-login {
+    --mm-glass-ink: #182340;
+    --mm-glass-muted: #4b5b75;
+    --mm-glass-accent: #4735b4;
+    --mm-glass-focus: #5b46cf;
+    --mm-glass-border: rgba(66, 79, 124, .18);
+    --mm-glass-edge: rgba(255, 255, 255, .88);
+    --mm-glass-panel: linear-gradient(147deg, rgba(255, 255, 255, .96), rgba(247, 249, 255, .65));
+    --mm-glass-field: rgba(255, 255, 255, .78);
+    --mm-glass-shadow: 0 12px 30px rgba(34, 46, 89, .09), inset 0 1px 0 #fff;
+    --mm-glass-night: radial-gradient(ellipse at 90% 0%, rgba(117, 99, 218, .32), transparent 64%),
+                      linear-gradient(145deg, #15203d, #263761 57%, #30305e);
+    --mm-glass-action: linear-gradient(135deg, #4b38bb, #354ab6);
+}
+
+body.admin-glass {
+    --admin-gutter: clamp(16px, 2.1vw, 32px);
+    --admin-panel-pad: clamp(16px, 1.5vw, 24px);
+    --admin-panel-radius: 16px;
+    --admin-control-radius: 10px;
+    --admin-control-height: 42px;
+    --admin-control-small: 34px;
+    min-height: 100vh;
+    isolation: isolate;
+    color: var(--mm-glass-ink);
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: #eef2f9;
+}
+
+/* Keep the gradient on its own fixed layer instead of a fixed body background. */
+body.admin-glass::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 20% 0%, #e5e0fb, transparent 56%),
+                radial-gradient(ellipse at 100% 36%, #d9eaf8, transparent 55%), #f1f4fa;
+}
+
+html[data-admin-scroll] { scroll-padding-block: 72px 45px; }
+
+@media (prefers-reduced-motion: no-preference) {
+    html[data-admin-scroll],
+    .admin-glass .sidebar-scroll { scroll-behavior: smooth; }
+}
+
+.admin-glass .wrapper,
+.admin-glass .page-wrapper,
+.admin-glass .page-content { background: transparent; }
+
+.admin-glass .page-content {
+    max-width: 1920px;
+    margin-inline: auto;
+    padding: var(--admin-gutter) var(--admin-gutter) calc(var(--admin-gutter) + 18px);
+}
+
+/* The sidebar stays dark and the work area stays light for readable contrast. */
+html .admin-glass .sidebar-wrapper {
+    display: flex;
+    flex-direction: column;
+    background: radial-gradient(ellipse at 90% 10%, rgba(120, 103, 228, .28), transparent 58%),
+                linear-gradient(160deg, rgba(18, 28, 55, .98), rgba(32, 44, 86, .94) 60%, rgba(49, 42, 94, .95));
+    border-right: 1px solid rgba(216, 222, 255, .24);
+    box-shadow: 8px 0 28px rgba(21, 32, 64, .19) !important;
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+}
+
+html .admin-glass .sidebar-wrapper .sidebar-header {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    flex: none;
+    background: rgba(255, 255, 255, .09);
+    border-right: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, .18);
+}
+
+/* Keep the menu scrollable without a scrollbar plugin or a wheel handler. */
+.admin-glass .sidebar-scroll {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scroll-padding-block: 10px 12px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(211, 219, 249, .55) transparent;
+}
+
+.admin-glass .sidebar-scroll .metismenu { margin-top: 0; }
+.admin-glass .sidebar-scroll:focus-visible { outline: 2px solid #c4b7ff; outline-offset: -2px; }
+
+.admin-glass .admin-sidebar-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #f8faff;
+    text-decoration: none;
+}
+
+.admin-glass .admin-sidebar-uploaded-logo {
+    display: grid;
+    place-items: center;
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    padding: 3px;
+    overflow: hidden;
+    border: 1px solid rgba(221, 214, 255, .38);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .12);
+    box-shadow: 0 3px 10px rgba(12, 13, 38, .28), inset 0 1px 0 rgba(255, 255, 255, .2);
+}
+
+.admin-glass .admin-sidebar-uploaded-logo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.admin-glass :is(.admin-sidebar-mark, .admin-account-icon) {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    font-size: 18px;
+}
+
+.admin-glass .admin-sidebar-mark {
+    border: 1px solid rgba(221, 214, 255, .38);
+    background: linear-gradient(145deg, #8068df, #5240b4);
+    box-shadow: 0 3px 10px rgba(12, 13, 38, .28), inset 0 1px 0 rgba(255, 255, 255, .26);
+}
+
+.admin-glass .admin-sidebar-brand .logo-text { margin: 0; color: inherit; letter-spacing: 0; line-height: 1.15; }
+.admin-glass .admin-sidebar-brand strong { display: block; font-size: .98rem; font-weight: 800; }
+.admin-glass .admin-sidebar-brand small { display: block; margin-top: 3px; color: #c5cde6; font-size: .68rem; font-weight: 600; letter-spacing: .04em; }
+
+.admin-glass .sidebar-header .toggle-icon {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, .23);
+    border-radius: 12px;
+    color: #fff;
+    background: rgba(255, 255, 255, .1);
+}
+
+.admin-glass .sidebar-header .toggle-icon:hover { background: rgba(255, 255, 255, .2); }
+
+html .admin-glass .sidebar-wrapper .metismenu a {
+    min-height: 42px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    color: #dae2f8;
+}
+
+html .admin-glass .sidebar-wrapper .metismenu :is(a:hover, a:focus-visible, .mm-active > a, a[aria-current="page"]) {
+    color: #fff;
+    border-color: rgba(215, 219, 255, .24);
+    background: linear-gradient(120deg, rgba(176, 167, 250, .26), rgba(255, 255, 255, .08));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09);
+}
+
+html .admin-glass .sidebar-wrapper .metismenu ul {
+    background: rgba(7, 13, 33, .18);
+    border-color: rgba(207, 217, 255, .12);
+    border-radius: 12px;
+}
+
+html .admin-glass .sidebar-wrapper .metismenu .menu-label {
+    margin: 12px 10px 5px;
+    padding: 9px 5px 3px;
+    border-top: 1px solid rgba(207, 217, 255, .12);
+    color: #98a5c7;
+    font-size: .61rem;
+    font-weight: 800;
+    letter-spacing: .14em;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.admin-glass .topbar,
+.admin-glass .page-footer {
+    background: rgba(249, 250, 255, .91);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    backdrop-filter: blur(18px) saturate(145%);
+}
+
+.admin-glass .topbar {
+    border-bottom: 1px solid var(--mm-glass-edge);
+    box-shadow: 0 5px 20px rgba(34, 46, 89, .09) !important;
+}
+
+.admin-glass .topbar .navbar { gap: 10px; padding-inline: var(--admin-gutter); background: transparent; }
+.admin-glass .admin-workspace-label { min-width: 0; color: var(--mm-glass-muted); font-size: .82rem; font-weight: 700; }
+.admin-glass .topbar .user-box { position: relative; height: auto; margin: 0; border: 0; }
+.admin-glass .topbar :is(.admin-account-trigger, .admin-site-link) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: var(--admin-control-height);
+    padding: 4px 11px;
+    border-radius: var(--admin-control-radius);
+    font-size: .8rem;
+    white-space: nowrap;
+}
+.admin-glass .topbar .admin-account-trigger { border: 1px solid var(--mm-glass-border); background: var(--mm-glass-field); color: var(--mm-glass-ink); cursor: pointer; list-style: none; }
+.admin-glass .admin-account-trigger::-webkit-details-marker { display: none; }
+.admin-glass .topbar .admin-account-trigger:hover { border-color: #b4a6e9; background: #f5f2ff; }
+.admin-glass .topbar .navbar .admin-account-menu { inset: calc(100% + 7px) 0 auto auto; width: max-content !important; margin: 0; animation: none; }
+.admin-glass .admin-account[open] .admin-account-menu { display: block; }
+.admin-glass .topbar .admin-account-icon { width: 26px; height: 26px; border-radius: 8px; color: #44329f; background: #ece6ff; font-size: 16px; }
+.admin-glass .topbar .mobile-toggle-menu { flex: none; width: var(--admin-control-height); height: var(--admin-control-height); padding: 0; border: 1px solid var(--mm-glass-border); border-radius: var(--admin-control-radius); background: var(--mm-glass-field); line-height: 1; }
+.admin-glass .topbar .user-name,
+.admin-glass .topbar .mobile-toggle-menu { color: var(--mm-glass-ink); }
+
+.admin-glass .page-footer {
+    color: var(--mm-glass-muted);
+    border-top: 1px solid var(--mm-glass-edge);
+    box-shadow: 0 -4px 20px rgba(34, 46, 89, .06);
+    font-size: .78rem;
+    font-weight: 650;
+}
+
+.admin-glass .wrapper.toggled .overlay {
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+}
+
+/* Translucent cards without a filter on each card: nested menus can still layer. */
+.admin-glass .card {
+    --bs-card-bg: transparent;
+    --bs-card-spacer-x: var(--admin-panel-pad);
+    --bs-card-spacer-y: var(--admin-panel-pad);
+    background: var(--mm-glass-card, var(--mm-glass-panel));
+    border: 1px solid var(--mm-glass-border);
+    border-radius: var(--admin-panel-radius);
+    box-shadow: var(--mm-glass-shadow);
+}
+
+.admin-glass .card-body { min-width: 0; }
+.admin-glass .card-body > .d-flex.align-items-center:has(> :is(h5, div > h5)) { flex-wrap: wrap; gap: 8px 12px; }
+.admin-glass .card-body > .d-flex.align-items-center:has(> :is(h5, div > h5)) + form { margin-top: 16px; }
+.admin-glass .card-body > :is(h5, .card-title),
+.admin-glass .card-body > .d-flex > :is(h5, div > h5) { font-size: 1.125rem; font-weight: 750; letter-spacing: -.015em; overflow-wrap: anywhere; }
+
+.admin-glass .card-header,
+.admin-glass .card-footer {
+    background: rgba(235, 240, 253, .48);
+    border-color: var(--mm-glass-border);
+}
+.admin-glass .card-header:first-child { border-radius: calc(var(--admin-panel-radius) - 1px) calc(var(--admin-panel-radius) - 1px) 0 0; }
+.admin-glass .card-footer:last-child { border-radius: 0 0 calc(var(--admin-panel-radius) - 1px) calc(var(--admin-panel-radius) - 1px); }
+
+.admin-glass .modal-content,
+.admin-glass .offcanvas,
+.admin-glass .dropdown-menu {
+    background-color: rgba(249, 251, 255, .97);
+    border: 1px solid var(--mm-glass-border);
+    box-shadow: 0 16px 44px rgba(28, 39, 80, .19);
+}
+
+.admin-glass .modal-content { --bs-modal-border-radius: 18px; border-radius: 18px; }
+.admin-glass .modal-header,
+.admin-glass .modal-footer { border-color: var(--mm-glass-border); }
+.admin-glass .dropdown-menu { padding: 5px; border-radius: 12px; }
+.admin-glass .dropdown-menu .dropdown-item { border-radius: 7px; }
+.admin-glass .dropdown-menu .dropdown-item:not(:active):is(:hover, :focus) {
+    color: var(--mm-glass-accent);
+    background: #eae7fc;
+}
+
+.admin-glass .btn { border-radius: var(--admin-control-radius); font-weight: 700; }
+.admin-glass .page-content :is(.btn:not(.btn-sm, .btn-lg), .form-control:not(textarea, .form-control-sm, .form-control-lg, .colorpicker), .form-select:not(.form-select-sm, .form-select-lg, [multiple], [size], .order-glass-select), .input-group-text) { min-height: var(--admin-control-height); }
+.admin-glass .page-content :is(.btn-sm, .form-control-sm:not(textarea), .form-select-sm:not([multiple], [size]), .input-group-sm > .input-group-text) { min-height: var(--admin-control-small); }
+.admin-glass .page-content .input-group-sm > :is(.form-control:not(textarea, .form-control-lg), .form-select:not([multiple], [size]), .btn, .input-group-text) { min-height: var(--admin-control-small); }
+.admin-glass .page-content .form-group { margin-bottom: 12px; }
+.admin-glass .page-content :is(.form-label, .form-group > label) { margin-bottom: 5px; color: var(--mm-glass-ink); font-weight: 650; }
+.admin-glass :is(.btn-primary, .back-to-top) {
+    color: #fff;
+    border-color: #4636ac;
+    background: var(--mm-glass-action);
+    box-shadow: 0 4px 12px rgba(65, 55, 164, .2), inset 0 1px 0 rgba(255, 255, 255, .2);
+}
+.admin-glass :is(.btn-primary, .back-to-top):not(:disabled):is(:hover, :active) {
+    color: #fff;
+    background: #3d309e;
+}
+.admin-glass .back-to-top:not([hidden]) {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid #4636ac;
+    border-radius: var(--admin-control-radius);
+}
+
+.admin-glass :is(.form-control, .form-select, .input-group-text),
+.admin-glass .select2-container .select2-selection {
+    color: var(--mm-glass-ink);
+    background-color: var(--mm-glass-field);
+    border-color: var(--mm-glass-border);
+    border-radius: var(--admin-control-radius);
+}
+
+/* Preserve Bootstrap's connected input groups and validation states. */
+.admin-glass .input-group > :is(.form-control, .form-select, .input-group-text):not(:last-child) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+}
+.admin-glass .input-group > :is(.form-control, .form-select, .input-group-text):not(:first-child) {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+}
+.admin-glass :is(.form-control, .form-select):is(:disabled, [readonly]) { background-color: #e7ecf6; }
+.admin-glass .form-control::placeholder { color: #5a6880; opacity: 1; }
+.admin-glass :is(.form-control, .form-select):focus {
+    border-color: var(--mm-glass-focus);
+    background-color: #fff;
+    box-shadow: 0 0 0 3px rgba(91, 70, 207, .15);
+}
+.admin-glass :is(.form-control, .form-select).is-invalid { border-color: #b42338; }
+.admin-glass :is(.form-control, .form-select).is-valid { border-color: #14724e; }
+.admin-glass :is(a, button, summary, .form-check-input):focus-visible,
+.admin-glass-login :is(a, button):focus-visible {
+    outline: 2px solid var(--mm-glass-focus);
+    outline-offset: 2px;
+}
+.admin-glass .sidebar-wrapper a:focus-visible { outline-color: #c4b7ff; outline-offset: -3px; }
+
+.admin-glass .table:not(.table-dark, .table-primary, .table-secondary, .table-success, .table-info, .table-warning, .table-danger, .table-light) {
+    --bs-table-color: var(--mm-glass-ink);
+    --bs-table-bg: transparent;
+    --bs-table-border-color: rgba(66, 79, 124, .14);
+    --bs-table-striped-bg: rgba(95, 90, 155, .045);
+    --bs-table-hover-bg: rgba(99, 86, 196, .085);
+}
+
+.admin-glass .table:not(.table-dark) thead:not([class*="table-"]) > tr > th:not([class*="table-"]):not([class*="bg-"]),
+.admin-glass .table thead.table-light {
+    --bs-table-bg: transparent;
+    --bs-table-color: #2e3b5d;
+    color: #2e3b5d;
+    background-color: rgba(219, 228, 250, .6);
+    border-color: rgba(66, 79, 124, .18);
+}
+.admin-glass .table:not(.table-dark) tbody > tr:not([class*="table-"]) > td { border-color: var(--bs-table-border-color); }
+.admin-glass .table-responsive { scrollbar-width: thin; }
+.admin-glass .page-content .table:not(.table-sm, .orders-mobile-table) > :not(caption) > * > * { padding: .65rem .75rem; }
+
+.admin-glass .mm-title-card,
+.admin-glass .orders-heading { background: var(--mm-glass-night); }
+.admin-glass .mm-title-card { border-color: rgba(119, 132, 186, .45); }
+.admin-glass .orders-filters {
+    background: rgba(240, 244, 255, .48);
+}
+
+.admin-glass .mm-stat-card {
+    --mm-glass-card: radial-gradient(ellipse at 95% 0%, rgba(var(--mm-stat-tone), .29), transparent 69%),
+                     linear-gradient(150deg, rgba(255, 255, 255, .96), rgba(var(--mm-stat-tone), .13));
+}
+.admin-glass .mm-stat-number { color: var(--mm-glass-ink); }
+.admin-glass .mm-stat-title { color: var(--mm-stat-ink); }
+.admin-glass .mm-icon-box {
+    flex-shrink: 0;
+    color: var(--mm-stat-ink);
+    border: 1px solid rgba(var(--mm-stat-tone), .23);
+    background: rgba(var(--mm-stat-tone), .14);
+    box-shadow: inset 0 1px 0 var(--mm-glass-edge);
+}
+
+body.admin-glass-login {
+    background: var(--mm-glass-night);
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+.admin-glass-login .glow-1 { background: #50b7df; pointer-events: none; }
+.admin-glass-login .glow-2 { background: #9583fa; pointer-events: none; }
+.admin-glass-login .login-wrapper {
+    border-color: rgba(217, 222, 255, .36);
+    -webkit-backdrop-filter: blur(22px);
+    backdrop-filter: blur(22px);
+    box-shadow: 0 24px 70px rgba(9, 16, 41, .38), inset 0 1px 0 rgba(255, 255, 255, .2);
+}
+.admin-glass-login .login-card {
+    background: linear-gradient(150deg, #fbfcff, rgba(232, 237, 255, .93));
+    border-inline-start: 1px solid var(--mm-glass-edge);
+}
+.admin-glass-login :is(.login-card h2, .input-box) { color: var(--mm-glass-ink); }
+.admin-glass-login :is(.subtitle, .footer-text) { color: var(--mm-glass-muted); }
+.admin-glass-login .input-box { background-color: var(--mm-glass-field); border-color: var(--mm-glass-border); }
+.admin-glass-login .input-box:focus { border-color: var(--mm-glass-focus); }
+.admin-glass-login .login-btn { background: var(--mm-glass-action); }
+
+@media (max-width: 767px) {
+    body.admin-glass { --admin-gutter: 12px; --admin-control-height: 44px; }
+    .admin-glass .topbar .navbar { gap: 7px; }
+    .admin-glass .topbar .admin-account-trigger { padding-inline: 7px; }
+    .admin-glass .topbar .admin-account-trigger .user-name { display: none; }
+    .admin-glass .logo-text { font-size: 17px; }
+    .admin-glass .card { border-radius: 16px; }
+    .admin-glass .topbar,
+    .admin-glass .page-footer {
+        -webkit-backdrop-filter: blur(10px) saturate(135%);
+        backdrop-filter: blur(10px) saturate(135%);
+    }
+    .admin-glass :is(.form-control, .form-select):not(.form-control-sm, .form-select-sm),
+    .admin-glass-login .input-box { font-size: 16px; }
+}
+
+@media (max-width: 420px) {
+    .admin-glass .admin-workspace-label { font-size: .72rem; }
+    .admin-glass .topbar .admin-site-link { width: var(--admin-control-height); padding: 0; font-size: 1rem; }
+    .admin-glass .topbar .admin-site-link span { display: none; }
+}
+
+@media (max-width: 480px) {
+    body.admin-glass-login { padding: 14px; align-items: flex-start; }
+    .admin-glass-login .login-wrapper { min-height: 0; border-radius: 20px; }
+    .admin-glass-login .login-brand { padding: 25px 18px; }
+    .admin-glass-login .brand-badge { margin-bottom: 14px; }
+    .admin-glass-login .login-brand h1 { font-size: 28px; margin-bottom: 10px; }
+    .admin-glass-login .login-brand p { font-size: 13px; line-height: 1.55; }
+    .admin-glass-login .login-card { padding: 27px 17px; border-inline-start: 0; }
+    .admin-glass-login .brand-stats { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-glass .mm-stat-card,
+    .admin-glass-login .login-btn { transition: none; transform: none; }
+}

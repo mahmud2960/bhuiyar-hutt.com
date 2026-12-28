@@ -1,0 +1,13 @@
+/* ORDER NOW Button Override */
+.order-btn, 
+.order-now, 
+.btn.order-now {
+    background-color: #ff6600 !important;  /* আপনার পছন্দের কালার */
+    color: #fff !important;               /* টেক্সট সাদা */
+    border: none !important;              /* চাইলে বর্ডার বাদ */
+}
+
+.order-btn:hover,
+.order-now:hover {
+    background-color: #cc5500 !important; /* হোভার হলে রঙ */
+}

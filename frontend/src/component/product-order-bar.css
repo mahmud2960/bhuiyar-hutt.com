@@ -1,0 +1,88 @@
+.product-order-bar {
+    position: fixed;
+    z-index: 34;
+    inset: auto 0 calc(16px + env(safe-area-inset-bottom, 0px));
+    width: min(620px, calc(100% - 28px));
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 14px;
+    border: 1px solid #dedfe4;
+    border-radius: 22px;
+    background: #fff;
+    color: #20242d;
+    box-shadow: 0 8px 30px #1b23302b;
+    text-align: start;
+}
+
+.product-order-bar-image {
+    flex: none;
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    border: 1px solid #ebedf0;
+    border-radius: 11px;
+    background: #fff;
+}
+
+.product-order-bar-info {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.product-order-bar-name {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    font-weight: 750;
+    line-height: 1.25;
+}
+
+.product-order-bar-prices {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    white-space: nowrap;
+    font-weight: 800;
+}
+
+.product-order-bar-prices del { color: #646e80; font-size: .8em; font-weight: 500; }
+
+.product-order-bar-action {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: 13px;
+    font-size: .875rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.product-order-bar-action:disabled { cursor: wait; opacity: .72; }
+.product-order-bar-action:focus-visible { outline: 2px solid #342010; outline-offset: 3px; }
+
+@media (max-width: 767px) {
+    .product-order-bar {
+        bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+        width: min(480px, calc(100% - 16px));
+        gap: 8px;
+        padding: 7px 8px;
+        border-radius: 15px;
+    }
+    .product-order-bar-image { width: 42px; height: 42px; border-radius: 8px; }
+    .product-order-bar-info { display: block; font-size: .85rem; }
+    .product-order-bar-prices { margin-top: 3px; }
+    .product-order-bar-action { padding-inline: 10px; font-size: .8rem; }
+    .product-order-bar-action svg { display: none; }
+}
