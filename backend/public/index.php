@@ -48,8 +48,31 @@ $app = require_once __DIR__.'/../bootstrap/app.php';
 
 $kernel = $app->make(Kernel::class);
 
+$request = Request::capture();
+
+// Some shared-host PHP handlers omit queued Laravel cookies on the admin
+// login response. Bootstrap the login session at the front controller so the
+// CSRF token and the following POST always share the same session ID.
+if ($request->is('admin/login')) {
+    $cookieName = 'bhuiyar_hutt_session';
+    $sessionId = $request->cookies->get($cookieName);
+
+    if (!is_string($sessionId) || !preg_match('/^[A-Za-z0-9]{40}$/', $sessionId)) {
+        $sessionId = bin2hex(random_bytes(20));
+        $request->cookies->set($cookieName, $sessionId);
+
+        setcookie($cookieName, $sessionId, [
+            'expires' => time() + (120 * 60),
+            'path' => '/',
+            'secure' => $request->isSecure(),
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
+    }
+}
+
 $response = $kernel->handle(
-    $request = Request::capture()
+    $request
 )->send();
 
 $kernel->terminate($request, $response);

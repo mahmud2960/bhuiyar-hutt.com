@@ -55,7 +55,7 @@ class Order extends Model
 
     public function invoiceNumber()
     {
-        $prefix = 'MSM';
+        $prefix = 'Bhuiyar-hutt-';
 
         $orderLastId = Order::orderBy('id', 'desc')->first();
 

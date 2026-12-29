@@ -14,5 +14,8 @@ class EncryptCookies extends Middleware
     protected $except = [
         '_fbp',
         '_fbc',
+        // The shared-host login bootstrap sends this host-only session cookie
+        // directly before Laravel's response middleware runs.
+        'bhuiyar_hutt_session',
     ];
 }
