@@ -28,15 +28,42 @@
                                 </div>
                             </div>
 
+                            <form method="GET" action="{{ $type == 'Dropshipping' ? route('products.dropshipping') : route('products.index') }}" class="row g-2 align-items-center mt-3">
+                                <div class="col-md-7 col-lg-5">
+                                    <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="Search product name or category" aria-label="Search product name or category">
+                                </div>
+                                <div class="col-auto">
+                                    <button type="submit" class="btn btn-outline-primary">Search</button>
+                                </div>
+                                @if (request()->filled('search'))
+                                    <div class="col-auto"><a href="{{ $type == 'Dropshipping' ? route('products.dropshipping') : route('products.index') }}" class="btn btn-outline-secondary">Clear</a></div>
+                                @endif
+                            </form>
+
+                           @if ($type == 'Dropshipping')
+                           <form id="dropshipping-bulk-activate" action="{{ route('products.dropshipping.bulk-activate') }}" method="post" class="border rounded p-3 mt-3 mb-3 bg-light">
+                               @csrf
+                               <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                                   <div>
+                                       <strong>Bulk Activate Dropshipping Products</strong>
+                                       <div class="text-muted small">Select inactive imported products from this page and activate them together.</div>
+                                   </div>
+                                   <button type="submit" id="dropshipping-bulk-activate-button" class="btn btn-success" disabled>Activate Selected (0)</button>
+                               </div>
+                           @endif
                            <div class="table-responsive mt-3">
                                <table class="table align-middle mb-0">
                                    <thead class="table-light">
                                        <tr>
+                                           @if ($type == 'Dropshipping')
+                                           <th width="5%"><input type="checkbox" class="form-check-input" id="dropshipping-select-page" aria-label="Select all inactive products on this page"></th>
+                                           @endif
                                            <th width="5%">SL</th>
                                            @if ($type == 'Dropshipping')
                                            <th width="5%">DropShipping ID</th>
                                            @endif
                                            <th width="10%">Name</th>
+                                           <th width="10%">Wholesale Price</th>
                                            <th width="10%">Category Name</th>
                                            <th width="10%">D.Price</th>
                                            <th width="10%">R.Price</th>
@@ -47,6 +74,13 @@
                                    <tbody>
                                        @foreach ($products as $product)
                                         <tr>
+                                            @if ($type == 'Dropshipping')
+                                            <td>
+                                                @if ((int) $product->status === 0)
+                                                    <input type="checkbox" class="form-check-input dropshipping-product-select" name="product_ids[]" value="{{ $product->id }}" aria-label="Select {{ $product->name }}">
+                                                @endif
+                                            </td>
+                                            @endif
                                             <td>{{ $loop->index+1 }}</td>
                                             @if ($type == 'Dropshipping')
                                             <td>
@@ -57,6 +91,7 @@
                                                 <img src="{{ asset('/product/images/'.$product->image) }}" height="50" width="50" />
                                                 {{ $product->name }}
                                             </td>
+                                            <td>{{ $product->buy_price !== null ? number_format((float) $product->buy_price, 2) : '—' }} Tk.</td>
                                             <td>{{ $product->category->name ?? 'No category name found' }}</td>
                                             <td>{{ $product->discount_price }} Tk.</td>
                                             <td>{{ $product->regular_price }} Tk.</td>
@@ -96,6 +131,7 @@
                                    </tbody>
                                </table>
                            </div>
+                           @if ($type == 'Dropshipping')</form>@endif
                            {{ $products->links() }}
                         </div>
                     </div>
@@ -104,3 +140,40 @@
         </div>
     </div>
 @endsection
+
+@if ($type == 'Dropshipping')
+@push('script')
+<script>
+(() => {
+    const form = document.getElementById('dropshipping-bulk-activate');
+    const selectPage = document.getElementById('dropshipping-select-page');
+    const button = document.getElementById('dropshipping-bulk-activate-button');
+    const products = Array.from(document.querySelectorAll('.dropshipping-product-select'));
+    if (!form || !selectPage || !button) return;
+
+    const sync = () => {
+        const selected = products.filter((product) => product.checked).length;
+        const total = products.length;
+        button.textContent = `Activate Selected (${selected})`;
+        button.disabled = selected === 0;
+        selectPage.disabled = total === 0;
+        selectPage.checked = total > 0 && selected === total;
+        selectPage.indeterminate = selected > 0 && selected < total;
+    };
+
+    selectPage.addEventListener('change', () => {
+        products.forEach((product) => { product.checked = selectPage.checked; });
+        sync();
+    });
+    products.forEach((product) => product.addEventListener('change', sync));
+    form.addEventListener('submit', (event) => {
+        const count = products.filter((product) => product.checked).length;
+        if (!count || !window.confirm(`Activate ${count} selected dropshipping product${count === 1 ? '' : 's'}?`)) {
+            event.preventDefault();
+        }
+    });
+    sync();
+})();
+</script>
+@endpush
+@endif

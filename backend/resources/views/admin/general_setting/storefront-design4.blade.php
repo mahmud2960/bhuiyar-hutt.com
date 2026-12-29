@@ -33,6 +33,9 @@
     .d4-editor-card > summary:hover { background:#fffaf5; }
     .d4-editor-body { padding:0 16px 16px; border-top:1px solid #eef1f4; }
     .d4-editor-meta { color:#94a3b8; font-size:12px; font-weight:500; }
+    .d4-visibility-badge { display:inline-flex; align-items:center; margin-left:8px; padding:3px 8px; border-radius:999px; font-size:11px; font-weight:800; line-height:1; vertical-align:middle; }
+    .d4-visibility-badge.is-visible { color:#166534; background:#dcfce7; }
+    .d4-visibility-badge.is-hidden { color:#991b1b; background:#fee2e2; }
     .d4-multi { min-height:130px; }
     .d4-picker { margin-top:2px; }
     .d4-picker-toolbar { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:7px; }
@@ -195,7 +198,7 @@
                                     <div class="d4-picker-toolbar"><span class="d4-picker-count" data-selection-count>0 selected</span><div class="d4-picker-actions"><button type="button" data-select-all>Select all</button><button type="button" data-clear-selection>Clear</button></div></div>
                                     <select class="form-select d4-multi" name="hero[main_banner_ids][]" multiple data-d4-picker="banners" data-placeholder="Search banner filename">
                                         @foreach ($banners as $banner)
-                                            <option value="{{ $banner->id }}" data-image="{{ asset('/setting/'.basename($banner->image)) }}" @selected(in_array((string) $banner->id, old('hero.main_banner_ids', $mainBannerIds)))>Banner #{{ $banner->id }} — {{ basename($banner->image) }}</option>
+                                            <option value="{{ $banner->id }}" data-image="{{ asset('/setting/'.basename($banner->image)) }}" {{ in_array((string) $banner->id, old('hero.main_banner_ids', $mainBannerIds), true) ? 'selected' : '' }}>Banner #{{ $banner->id }} — {{ basename($banner->image) }}</option>
                                         @endforeach
                                     </select>
                                     <div class="d4-banner-preview" data-banner-preview></div>
@@ -206,7 +209,7 @@
                                     <select class="form-select" name="hero[side_banner_id]" data-d4-picker="banner" data-placeholder="Choose a side banner">
                                         <option value="">Automatic / second banner</option>
                                         @foreach ($banners as $banner)
-                                            <option value="{{ $banner->id }}" data-image="{{ asset('/setting/'.basename($banner->image)) }}" @selected((string) ($hero['side_banner_id'] ?? '') === (string) $banner->id)>Banner #{{ $banner->id }} — {{ basename($banner->image) }}</option>
+                                            <option value="{{ $banner->id }}" data-image="{{ asset('/setting/'.basename($banner->image)) }}" {{ (string) ($hero['side_banner_id'] ?? '') === (string) $banner->id ? 'selected' : '' }}>Banner #{{ $banner->id }} — {{ basename($banner->image) }}</option>
                                         @endforeach
                                     </select>
                                     <div class="d4-help">Need a new image? <a href="{{ url('/banner/add') }}">Add banner</a>.</div>
@@ -230,17 +233,21 @@
                                         $selectedCategories = array_map('strval', (array) old("sections.$index.category_ids", $section['category_ids'] ?? []));
                                         $selectedBrands = array_map('strval', (array) old("sections.$index.brand_ids", $section['brand_ids'] ?? []));
                                         $selectedReviews = array_map('strval', (array) old("sections.$index.review_ids", $section['review_ids'] ?? []));
+                                        $visibleInput = old("sections.$index.visible", null);
+                                        $isVisible = $visibleInput === null
+                                            ? filter_var($section['visible'] ?? true, FILTER_VALIDATE_BOOLEAN)
+                                            : filter_var($visibleInput, FILTER_VALIDATE_BOOLEAN);
                                     @endphp
                                     <details class="d4-editor-card d4-section-card" data-section-card>
-                                        <summary><span><span data-section-label>{{ $section['title'] ?: 'Untitled section' }}</span> <span class="d4-editor-meta">({{ $type }})</span></span><span class="d4-editor-meta">Click to edit</span></summary>
+                                        <summary><span><span data-section-label>{{ $section['title'] ?: 'Untitled section' }}</span> <span class="d4-editor-meta">({{ $type }})</span><span class="d4-visibility-badge {{ $isVisible ? 'is-visible' : 'is-hidden' }}" data-section-visibility>{{ $isVisible ? 'Visible' : 'Hidden' }}</span></span><span class="d4-editor-meta">Click to edit</span></summary>
                                         <div class="d4-editor-body">
                                             <div class="row g-3 pt-3">
                                                 <div class="col-md-8"><label class="form-label fw-bold">Section title</label><input type="text" class="form-control" name="sections[{{ $index }}][title]" value="{{ old("sections.$index.title", $section['title'] ?? '') }}" data-section-title></div>
-                                                <div class="col-md-4"><label class="form-label fw-bold">Section type</label><select class="form-select" name="sections[{{ $index }}][type]" data-section-type><option value="products" @selected($type === 'products')>Products</option><option value="categories" @selected($type === 'categories')>Categories</option><option value="brands" @selected($type === 'brands')>Brands</option><option value="banner" @selected($type === 'banner')>Banner</option><option value="reviews" @selected($type === 'reviews')>Reviews</option></select></div>
+                                                <div class="col-md-4"><label class="form-label fw-bold">Section type</label><select class="form-select" name="sections[{{ $index }}][type]" data-section-type><option value="products" {{ $type === 'products' ? 'selected' : '' }}>Products</option><option value="categories" {{ $type === 'categories' ? 'selected' : '' }}>Categories</option><option value="brands" {{ $type === 'brands' ? 'selected' : '' }}>Brands</option><option value="banner" {{ $type === 'banner' ? 'selected' : '' }}>Banner</option><option value="reviews" {{ $type === 'reviews' ? 'selected' : '' }}>Reviews</option></select></div>
                                                 <div class="col-md-4"><label class="form-label fw-bold">Internal key</label><input type="text" class="form-control" name="sections[{{ $index }}][key]" value="{{ old("sections.$index.key", $section['key'] ?? 'section_'.$index) }}"></div>
-                                                <div class="col-md-4"><label class="form-label fw-bold">Product layout</label><select class="form-select" name="sections[{{ $index }}][variant]"><option value="standard" @selected(($section['variant'] ?? 'standard') === 'standard')>Standard cards</option><option value="featured" @selected(($section['variant'] ?? '') === 'featured')>Featured 2-column</option><option value="combo" @selected(($section['variant'] ?? '') === 'combo')>Combo offer</option></select></div>
+                                                <div class="col-md-4"><label class="form-label fw-bold">Product layout</label><select class="form-select" name="sections[{{ $index }}][variant]"><option value="standard" {{ ($section['variant'] ?? 'standard') === 'standard' ? 'selected' : '' }}>Standard cards</option><option value="featured" {{ ($section['variant'] ?? '') === 'featured' ? 'selected' : '' }}>Featured 2-column</option><option value="combo" {{ ($section['variant'] ?? '') === 'combo' ? 'selected' : '' }}>Combo offer</option></select></div>
                                                 <div class="col-md-4"><label class="form-label fw-bold">View button text</label><input type="text" class="form-control" name="sections[{{ $index }}][button_label]" value="{{ old("sections.$index.button_label", $section['button_label'] ?? 'View All Items') }}"></div>
-                                                <div class="col-12"><input type="hidden" name="sections[{{ $index }}][visible]" value="0"><div class="form-check"><input class="form-check-input" type="checkbox" name="sections[{{ $index }}][visible]" value="1" @checked(filter_var(old("sections.$index.visible", $section['visible'] ?? true), FILTER_VALIDATE_BOOLEAN))><label class="form-check-label fw-bold">Show this section on homepage</label></div></div>
+                                                <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" name="sections[{{ $index }}][visible]" value="1" {{ $isVisible ? 'checked' : '' }} data-section-visible><label class="form-check-label fw-bold">Show this section on homepage</label></div></div>
                                                 <div class="col-12 d4-control" data-for="products">
                                                     <label class="form-label fw-bold">Choose products for this section</label>
                                                     <div class="d4-picker">
@@ -248,7 +255,7 @@
                                                         <select class="form-select d4-multi" name="sections[{{ $index }}][product_ids][]" multiple data-d4-picker="products" data-placeholder="Search product name, SKU, category or brand">
                                                             @foreach ($products as $product)
                                                                 @php($productCode = $product->product_code ?: $product->sku)
-                                                                <option value="{{ $product->id }}" data-image="{{ $product->imageUrl }}" data-category="{{ optional($product->category)->name }}" data-brand="{{ optional($product->brand)->name }}" data-code="{{ $productCode }}" data-price="{{ $product->discount_price ?: $product->regular_price }}" @selected(in_array((string) $product->id, $selectedProducts))>{{ $product->name }}</option>
+                                                                <option value="{{ $product->id }}" data-image="{{ $product->imageUrl }}" data-category="{{ optional($product->category)->name }}" data-brand="{{ optional($product->brand)->name }}" data-code="{{ $productCode }}" data-price="{{ $product->discount_price ?: $product->regular_price }}" {{ in_array((string) $product->id, $selectedProducts, true) ? 'selected' : '' }}>{{ $product->name }}</option>
                                                             @endforeach
                                                         </select>
                                                         <div class="d4-selection-note">Selected products appear in this exact order on the homepage. Leave empty only when you want the automatic product group.</div>
@@ -256,16 +263,16 @@
                                                 </div>
                                                 <div class="col-12 d4-control" data-for="categories">
                                                     <label class="form-label fw-bold">Choose categories</label>
-                                                    <div class="d4-picker"><div class="d4-picker-toolbar"><span class="d4-picker-count" data-selection-count>{{ count($selectedCategories) }} selected</span><div class="d4-picker-actions"><button type="button" data-select-all>Select all</button><button type="button" data-clear-selection>Clear</button></div></div><select class="form-select d4-multi" name="sections[{{ $index }}][category_ids][]" multiple data-d4-picker="categories" data-placeholder="Search category name">@foreach ($categories as $category)<option value="{{ $category->id }}" @selected(in_array((string) $category->id, $selectedCategories))>{{ $category->name }}</option>@endforeach</select></div>
+                                                    <div class="d4-picker"><div class="d4-picker-toolbar"><span class="d4-picker-count" data-selection-count>{{ count($selectedCategories) }} selected</span><div class="d4-picker-actions"><button type="button" data-select-all>Select all</button><button type="button" data-clear-selection>Clear</button></div></div><select class="form-select d4-multi" name="sections[{{ $index }}][category_ids][]" multiple data-d4-picker="categories" data-placeholder="Search category name">@foreach ($categories as $category)<option value="{{ $category->id }}" {{ in_array((string) $category->id, $selectedCategories, true) ? 'selected' : '' }}>{{ $category->name }}</option>@endforeach</select></div>
                                                 </div>
                                                 <div class="col-12 d4-control" data-for="brands">
                                                     <label class="form-label fw-bold">Choose brands</label>
-                                                    <div class="d4-picker"><div class="d4-picker-toolbar"><span class="d4-picker-count" data-selection-count>{{ count($selectedBrands) }} selected</span><div class="d4-picker-actions"><button type="button" data-select-all>Select all</button><button type="button" data-clear-selection>Clear</button></div></div><select class="form-select d4-multi" name="sections[{{ $index }}][brand_ids][]" multiple data-d4-picker="brands" data-placeholder="Search brand name">@foreach ($brands as $brand)<option value="{{ $brand->id }}" @selected(in_array((string) $brand->id, $selectedBrands))>{{ $brand->name }}</option>@endforeach</select></div>
+                                                    <div class="d4-picker"><div class="d4-picker-toolbar"><span class="d4-picker-count" data-selection-count>{{ count($selectedBrands) }} selected</span><div class="d4-picker-actions"><button type="button" data-select-all>Select all</button><button type="button" data-clear-selection>Clear</button></div></div><select class="form-select d4-multi" name="sections[{{ $index }}][brand_ids][]" multiple data-d4-picker="brands" data-placeholder="Search brand name">@foreach ($brands as $brand)<option value="{{ $brand->id }}" {{ in_array((string) $brand->id, $selectedBrands, true) ? 'selected' : '' }}>{{ $brand->name }}</option>@endforeach</select></div>
                                                 </div>
-                                                <div class="col-12 d4-control" data-for="banner"><label class="form-label fw-bold">Choose a banner</label><select class="form-select" name="sections[{{ $index }}][banner_id]" data-d4-picker="banner" data-placeholder="Search banner filename"><option value="">No banner selected</option>@foreach ($banners as $banner)<option value="{{ $banner->id }}" data-image="{{ asset('/setting/'.basename($banner->image)) }}" @selected((string) ($section['banner_id'] ?? '') === (string) $banner->id)>Banner #{{ $banner->id }} — {{ basename($banner->image) }}</option>@endforeach</select></div>
+                                                <div class="col-12 d4-control" data-for="banner"><label class="form-label fw-bold">Choose a banner</label><select class="form-select" name="sections[{{ $index }}][banner_id]" data-d4-picker="banner" data-placeholder="Search banner filename"><option value="">No banner selected</option>@foreach ($banners as $banner)<option value="{{ $banner->id }}" data-image="{{ asset('/setting/'.basename($banner->image)) }}" {{ (string) ($section['banner_id'] ?? '') === (string) $banner->id ? 'selected' : '' }}>Banner #{{ $banner->id }} — {{ basename($banner->image) }}</option>@endforeach</select></div>
                                                 <div class="col-12 d4-control" data-for="reviews">
                                                     <label class="form-label fw-bold">Choose customer reviews</label>
-                                                    <div class="d4-picker"><div class="d4-picker-toolbar"><span class="d4-picker-count" data-selection-count>{{ count($selectedReviews) }} selected</span><div class="d4-picker-actions"><button type="button" data-select-all>Select all</button><button type="button" data-clear-selection>Clear</button></div></div><select class="form-select d4-multi" name="sections[{{ $index }}][review_ids][]" multiple data-d4-picker="reviews" data-placeholder="Search reviewer or review text">@foreach ($reviews as $review)<option value="{{ $review->id }}" data-meta="{{ $review->rating }}/5 · {{ optional($review->product)->name }}" @selected(in_array((string) $review->id, $selectedReviews))>{{ $review->name }} — {{ IlluminateSupportStr::limit($review->message, 60) }}</option>@endforeach</select><div class="d4-help">Add or edit reviews from <a href="{{ url('/admin/customer/review') }}">Customer Reviews</a>.</div></div>
+                                                    <div class="d4-picker"><div class="d4-picker-toolbar"><span class="d4-picker-count" data-selection-count>{{ count($selectedReviews) }} selected</span><div class="d4-picker-actions"><button type="button" data-select-all>Select all</button><button type="button" data-clear-selection>Clear</button></div></div><select class="form-select d4-multi" name="sections[{{ $index }}][review_ids][]" multiple data-d4-picker="reviews" data-placeholder="Search reviewer or review text">@foreach ($reviews as $review)<option value="{{ $review->id }}" data-meta="{{ $review->rating }}/5 · {{ optional($review->product)->name }}" {{ in_array((string) $review->id, $selectedReviews, true) ? 'selected' : '' }}>{{ $review->name }} — {{ IlluminateSupportStr::limit($review->message, 60) }}</option>@endforeach</select><div class="d4-help">Add or edit reviews from <a href="{{ url('/admin/customer/review') }}">Customer Reviews</a>.</div></div>
                                                 </div>
                                             </div>
                                         </div>
@@ -284,7 +291,7 @@
 
 <template id="d4-section-template">
     <details class="d4-editor-card d4-section-card" data-section-card>
-        <summary><span><span data-section-label>New Product Section</span> <span class="d4-editor-meta">(products)</span></span><span class="d4-editor-meta">Click to edit</span></summary>
+        <summary><span><span data-section-label>New Product Section</span> <span class="d4-editor-meta">(products)</span><span class="d4-visibility-badge is-visible" data-section-visibility>Visible</span></span><span class="d4-editor-meta">Click to edit</span></summary>
         <div class="d4-editor-body">
             <div class="row g-3 pt-3">
                 <div class="col-md-8"><label class="form-label fw-bold">Section title</label><input type="text" class="form-control" name="sections[__INDEX__][title]" value="New Product Section" data-section-title></div>
@@ -292,7 +299,7 @@
                 <div class="col-md-4"><label class="form-label fw-bold">Internal key</label><input type="text" class="form-control" name="sections[__INDEX__][key]" value="new_section"></div>
                 <div class="col-md-4"><label class="form-label fw-bold">Product layout</label><select class="form-select" name="sections[__INDEX__][variant]"><option value="standard" selected>Standard cards</option><option value="featured">Featured 2-column</option><option value="combo">Combo offer</option></select></div>
                 <div class="col-md-4"><label class="form-label fw-bold">View button text</label><input type="text" class="form-control" name="sections[__INDEX__][button_label]" value="View All Items"></div>
-                <div class="col-12"><input type="hidden" name="sections[__INDEX__][visible]" value="0"><div class="form-check"><input class="form-check-input" type="checkbox" name="sections[__INDEX__][visible]" value="1" checked><label class="form-check-label fw-bold">Show this section on homepage</label></div></div>
+                <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" name="sections[__INDEX__][visible]" value="1" checked data-section-visible><label class="form-check-label fw-bold">Show this section on homepage</label></div></div>
                 <div class="col-12 d4-control" data-for="products"><label class="form-label fw-bold">Choose products for this section</label><div class="d4-picker"><div class="d4-picker-toolbar"><span class="d4-picker-count" data-selection-count>0 selected</span><div class="d4-picker-actions"><button type="button" data-select-all>Select all</button><button type="button" data-clear-selection>Clear</button></div></div><select class="form-select d4-multi" name="sections[__INDEX__][product_ids][]" multiple data-d4-picker="products" data-placeholder="Search product name, SKU, category or brand">@foreach ($products as $product)<option value="{{ $product->id }}" data-image="{{ $product->imageUrl }}" data-category="{{ optional($product->category)->name }}" data-brand="{{ optional($product->brand)->name }}" data-code="{{ $product->product_code ?: $product->sku }}">{{ $product->name }}</option>@endforeach</select><div class="d4-selection-note">Selected products appear in this exact order on the homepage.</div></div></div>
                 <div class="col-12 d4-control" data-for="categories"><label class="form-label fw-bold">Choose categories</label><div class="d4-picker"><div class="d4-picker-toolbar"><span class="d4-picker-count" data-selection-count>0 selected</span><div class="d4-picker-actions"><button type="button" data-select-all>Select all</button><button type="button" data-clear-selection>Clear</button></div></div><select class="form-select d4-multi" name="sections[__INDEX__][category_ids][]" multiple data-d4-picker="categories" data-placeholder="Search category name">@foreach ($categories as $category)<option value="{{ $category->id }}">{{ $category->name }}</option>@endforeach</select></div></div>
                 <div class="col-12 d4-control" data-for="brands"><label class="form-label fw-bold">Choose brands</label><div class="d4-picker"><div class="d4-picker-toolbar"><span class="d4-picker-count" data-selection-count>0 selected</span><div class="d4-picker-actions"><button type="button" data-select-all>Select all</button><button type="button" data-clear-selection>Clear</button></div></div><select class="form-select d4-multi" name="sections[__INDEX__][brand_ids][]" multiple data-d4-picker="brands" data-placeholder="Search brand name">@foreach ($brands as $brand)<option value="{{ $brand->id }}">{{ $brand->name }}</option>@endforeach</select></div></div>
@@ -476,6 +483,13 @@
         if (label) label.textContent = title;
         const meta = card.querySelector('.d4-editor-meta');
         if (meta && meta.parentElement?.contains(label)) meta.textContent = `(${type})`;
+        const visibility = card.querySelector('[data-section-visibility]');
+        const visible = card.querySelector('[data-section-visible]')?.checked;
+        if (visibility) {
+            visibility.textContent = visible ? 'Visible' : 'Hidden';
+            visibility.classList.toggle('is-visible', visible);
+            visibility.classList.toggle('is-hidden', !visible);
+        }
     };
 
     const wireCard = (card) => {
@@ -484,6 +498,7 @@
         wirePickerActions(card);
         card.querySelector('[data-section-type]')?.addEventListener('change', () => syncCard(card));
         card.querySelector('[data-section-title]')?.addEventListener('input', () => syncCard(card));
+        card.querySelector('[data-section-visible]')?.addEventListener('change', () => syncCard(card));
     };
 
     initPickers(document);

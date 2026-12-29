@@ -6,8 +6,13 @@ use App\Models\Product;
 use App\Models\ProductColor;
 use App\Models\ProductImage;
 use App\Models\ProductSize;
+use App\Models\LandingPage;
+use App\Models\OrderDetails;
 use App\Repository\Interface\ProductInterface;
 use App\Uploader\FileUpload;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Session;
 use Intervention\Image\Facades\Image;
@@ -292,11 +297,46 @@ class ProductRepository implements ProductInterface
 
     public function delete($id)
     {
-        $productDelete = Product::find($id);
-        $productGallery = ProductImage::where('product_id', $productDelete->id)->get();
-        foreach ($productGallery as $gallery){
-            $gallery->delete();
+        $productDelete = Product::findOrFail($id);
+        $mainImage = $productDelete->image;
+        $galleryImages = ProductImage::where('product_id', $productDelete->id)
+            ->pluck('gallery_image')
+            ->filter()
+            ->all();
+
+        DB::transaction(function () use ($productDelete) {
+            if (Schema::hasColumn('order_details', 'product_name')) {
+                OrderDetails::where('product_id', $productDelete->id)
+                    ->whereNull('product_name')
+                    ->update([
+                        'product_name' => $productDelete->name,
+                        'product_image' => $productDelete->image,
+                    ]);
+            }
+
+            // Landing pages intentionally restrict product deletion. Remove
+            // those dependent pages so an admin can delete the product cleanly.
+            if (Schema::hasTable('landing_pages')) {
+                LandingPage::where('product_id', $productDelete->id)->delete();
+            }
+
+            DB::table('carts')->where('product_id', $productDelete->id)->delete();
+            DB::table('offer_products')->where('product_id', $productDelete->id)->delete();
+            DB::table('top_products')->where('product_id', $productDelete->id)->delete();
+            DB::table('reviews')->where('product_id', $productDelete->id)->delete();
+            DB::table('related_products')
+                ->where('product_id', $productDelete->id)
+                ->orWhere('related_product_id', $productDelete->id)
+                ->delete();
+
+            $productDelete->delete();
+        });
+
+        if ($mainImage) {
+            File::delete(public_path('product/images/' . basename($mainImage)));
         }
-        $productDelete->delete();
+        foreach ($galleryImages as $galleryImage) {
+            File::delete(public_path('galleryImage/' . basename($galleryImage)));
+        }
     }
 }

@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
+use Intervention\Image\Facades\Image;
 
 class StorefrontDesignFourController extends Controller
 {
@@ -79,6 +80,12 @@ class StorefrontDesignFourController extends Controller
             'sections.*.review_ids.*' => ['integer', 'exists:reviews,id'],
         ]);
 
+        $currentConfig = $settings->activeDesign4HomeConfig();
+        $currentSections = array_values($currentConfig['sections'] ?? []);
+        $currentSectionsByKey = collect($currentSections)
+            ->filter(static fn ($section) => filled($section['key'] ?? null))
+            ->keyBy('key');
+
         $sections = [];
         $usedKeys = [];
 
@@ -91,14 +98,17 @@ class StorefrontDesignFourController extends Controller
             }
             $usedKeys[] = $key;
 
-            $normalized = [
+            $previous = $currentSectionsByKey->get($section['key'] ?? '')
+                ?? ($currentSections[$index] ?? []);
+
+            $normalized = array_merge(is_array($previous) ? $previous : [], [
                 'key' => $key,
                 'type' => $section['type'],
                 'title' => trim((string) ($section['title'] ?? '')),
                 'visible' => filter_var($section['visible'] ?? false, FILTER_VALIDATE_BOOLEAN),
                 'variant' => $section['variant'] ?? 'standard',
                 'button_label' => trim((string) ($section['button_label'] ?? 'View All Items')),
-            ];
+            ]);
 
             if ($section['type'] === 'products') {
                 $normalized['product_ids'] = $this->ids($section['product_ids'] ?? []);
@@ -116,19 +126,20 @@ class StorefrontDesignFourController extends Controller
         }
 
         $settings->update([
-            'design4_home_config' => [
-                'theme' => [
-                    'primary_color' => $validated['theme']['primary_color'] ?? '#f58220',
-                    'nav_color' => $validated['theme']['nav_color'] ?? '#002522',
-                    'page_background' => $validated['theme']['page_background'] ?? '#fbfaf7',
-                    'card_radius' => (string) ($validated['theme']['card_radius'] ?? '8'),
-                ],
-                'hero' => [
+            'design4_home_config' => array_merge($currentConfig, [
+                'schema_version' => 3,
+                'theme' => array_merge($currentConfig['theme'] ?? [], [
+                    'primary_color' => $validated['theme']['primary_color'] ?? ($currentConfig['theme']['primary_color'] ?? '#f58220'),
+                    'nav_color' => $validated['theme']['nav_color'] ?? ($currentConfig['theme']['nav_color'] ?? '#002522'),
+                    'page_background' => $validated['theme']['page_background'] ?? ($currentConfig['theme']['page_background'] ?? '#fbfaf7'),
+                    'card_radius' => (string) ($validated['theme']['card_radius'] ?? ($currentConfig['theme']['card_radius'] ?? '8')),
+                ]),
+                'hero' => array_merge($currentConfig['hero'] ?? [], [
                     'main_banner_ids' => $this->ids($validated['hero']['main_banner_ids'] ?? []),
                     'side_banner_id' => $validated['hero']['side_banner_id'] ?? null,
-                ],
+                ]),
                 'sections' => $sections,
-            ],
+            ]),
         ]);
 
         return redirect()->route('admin.storefront-design4')->with('success', 'Design No 4 homepage updated successfully.');
@@ -203,6 +214,7 @@ class StorefrontDesignFourController extends Controller
                 $config['sections'] = $sections;
             }
 
+            $config['schema_version'] = 3;
             $settings->update(['design4_home_config' => $config]);
         }
 
@@ -213,8 +225,27 @@ class StorefrontDesignFourController extends Controller
 
     private function storeBannerImage($bannerImage, string $directory): Setting
     {
-        $imageName = Str::uuid()->toString() . '.' . strtolower($bannerImage->getClientOriginalExtension());
-        $bannerImage->move($directory, $imageName);
+        $image = Image::make($bannerImage->getRealPath())
+            ->orientate()
+            ->resize(2200, 2200, function ($constraint) {
+                $constraint->aspectRatio();
+                $constraint->upsize();
+            });
+        $baseName = Str::uuid()->toString();
+        $imageName = $baseName . '.webp';
+        $imagePath = $directory . DIRECTORY_SEPARATOR . $imageName;
+
+        try {
+            $image->encode('webp', 82)->save($imagePath);
+        } catch (\Throwable $exception) {
+            // Some older hosting GD builds do not have WebP enabled. JPEG is
+            // still much smaller than an uploaded PNG and works everywhere.
+            if (is_file($imagePath)) {
+                @unlink($imagePath);
+            }
+            $imageName = $baseName . '.jpg';
+            $image->encode('jpg', 82)->save($directory . DIRECTORY_SEPARATOR . $imageName);
+        }
 
         return Setting::create([
             'image' => $imageName,

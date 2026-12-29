@@ -75,8 +75,7 @@ class StorefrontDesignFourController extends Controller
         $ids = $this->ids($ids);
 
         if ($ids) {
-            $models = Product::with('reviews')
-                ->where('status', 1)
+            $models = Product::where('status', 1)
                 ->whereIn('id', $ids)
                 ->get()
                 ->keyBy('id');
@@ -84,7 +83,7 @@ class StorefrontDesignFourController extends Controller
             return collect($ids)->map(fn ($id) => $models->get($id))->filter()->values();
         }
 
-        $query = Product::with('reviews')->where('status', 1);
+        $query = Product::where('status', 1);
 
         if ($key === 'top_selling') {
             $query->whereIn('product_type', ['top', 'hot']);

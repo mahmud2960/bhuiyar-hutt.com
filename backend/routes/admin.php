@@ -70,6 +70,7 @@ Route::group(['middleware' => 'isAdmin'], function(){
 
     //Product Routing For Dropshipping Purpose...
     Route::get('/dropshipping-products', [\App\Http\Controllers\Admin\ProductController::class, 'dropShippingProducts'])->name('products.dropshipping');
+    Route::post('/dropshipping-products/bulk-activate', [\App\Http\Controllers\Admin\ProductController::class, 'bulkActivateDropshipping'])->name('products.dropshipping.bulk-activate');
     Route::get('/admin/dropshipping-products/create', [\App\Http\Controllers\Admin\ProductController::class, 'createDropshippingProduct'])->name('admin.dropshipping-products.create');
     Route::post('/dropshipping-products/store', [\App\Http\Controllers\Admin\ProductController::class, 'storeDropshippingProduct'])->name('dropshipping-products.store');
     Route::post('/dropshipping-variable-products/store', [\App\Http\Controllers\Admin\ProductController::class, 'storeDropshippingVariableProduct'])->name('dropshipping-variable-products.store');

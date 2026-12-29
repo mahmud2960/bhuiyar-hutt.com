@@ -41,6 +41,7 @@ class GeneralSetting extends Model
     public static function defaultDesign4HomeConfig(): array
     {
         return [
+            'schema_version' => 3,
             'theme' => [
                 'primary_color' => '#f58220',
                 'nav_color' => '#002522',
@@ -138,25 +139,45 @@ class GeneralSetting extends Model
         }
 
         $default = self::defaultDesign4HomeConfig();
+        $storedSections = is_array($stored['sections'] ?? null)
+            ? array_values($stored['sections'])
+            : [];
+        $legacyProductDraft = (int) ($stored['schema_version'] ?? 0) < 3
+            && count($storedSections)
+            && collect($storedSections)->every(static fn ($section) => ($section['type'] ?? null) === 'products')
+            && collect($storedSections)->pluck('key')->intersect([
+                'featured_categories',
+                'brands',
+                'mid_banner',
+                'reviews',
+            ])->isNotEmpty();
 
-        $sections = array_map(function (array $section, int $index) use ($default) {
+        $sections = array_map(function (array $section, int $index) use ($default, $legacyProductDraft) {
             $key = (string) ($section['key'] ?? '');
             $defaultSection = $key !== ''
                 ? collect($default['sections'])->firstWhere('key', $key)
                 : ($default['sections'][$index] ?? null);
 
             if ($defaultSection) {
-                // Older Design No 4 drafts stored every section as a product
-                // section. Known semantic keys must keep their intended type.
-                $section['type'] = $defaultSection['type'];
+                // Normalize only the old all-product draft shape. Once the
+                // builder saves a versioned config, an explicit admin type
+                // must always win when the page is opened again.
+                $section['type'] = $legacyProductDraft
+                    ? $defaultSection['type']
+                    : ($section['type'] ?? $defaultSection['type']);
                 $section['variant'] = $section['variant'] ?? ($defaultSection['variant'] ?? 'standard');
                 $section['button_label'] = $section['button_label'] ?? ($defaultSection['button_label'] ?? 'View All Items');
             }
+
+            $section['visible'] = array_key_exists('visible', $section)
+                ? filter_var($section['visible'], FILTER_VALIDATE_BOOLEAN)
+                : true;
 
             return $section;
         }, array_values($stored['sections']), array_keys(array_values($stored['sections'])));
 
         return [
+            'schema_version' => $stored['schema_version'] ?? ($default['schema_version'] ?? 3),
             'theme' => array_merge($default['theme'], is_array($stored['theme'] ?? null) ? $stored['theme'] : []),
             'hero' => array_merge($default['hero'], is_array($stored['hero'] ?? null) ? $stored['hero'] : []),
             'sections' => is_array($stored['sections'] ?? null) && count($stored['sections'])

@@ -49,18 +49,59 @@ class ProductController extends Controller
         $this->brand = $brand;
     }
 
-    public function index()
+    public function index(Request $request)
     {
         $type = 'Own';
-        $products = Product::orderBy('created_at', 'desc')->where('is_page_product', 0)->where('b_product_id', null)->paginate(30);
+        $products = $this->productListQuery($request, false)->paginate(30)->withQueryString();
         return view('admin.products.index', compact('products','type'));
     }
 
-    public function dropShippingProducts ()
+    public function dropShippingProducts (Request $request)
     {
         $type = 'Dropshipping';
-        $products = Product::orderBy('created_at', 'desc')->where('is_page_product', 0)->where('b_product_id','!=', null)->paginate(30);
+        $products = $this->productListQuery($request, true)->paginate(30)->withQueryString();
         return view('admin.products.index', compact('products', 'type'));
+    }
+
+    private function productListQuery(Request $request, bool $dropshipping)
+    {
+        $query = Product::with('category')
+            ->orderBy('created_at', 'desc')
+            ->where('is_page_product', 0)
+            ->when($dropshipping, fn ($builder) => $builder->whereNotNull('b_product_id'))
+            ->when(!$dropshipping, fn ($builder) => $builder->whereNull('b_product_id'));
+
+        $search = trim((string) $request->input('search', ''));
+        if ($search !== '') {
+            $query->where(function ($builder) use ($search) {
+                $builder
+                    ->where('name', 'like', '%' . $search . '%')
+                    ->orWhereHas('category', fn ($category) => $category->where('name', 'like', '%' . $search . '%'));
+            });
+        }
+
+        return $query;
+    }
+
+    public function bulkActivateDropshipping(Request $request)
+    {
+        $validated = $request->validate([
+            'product_ids' => ['required', 'array', 'min:1', 'max:100'],
+            'product_ids.*' => ['integer', 'distinct'],
+        ], [
+            'product_ids.required' => 'Select at least one inactive dropshipping product.',
+        ]);
+
+        $updated = Product::whereIn('id', $validated['product_ids'])
+            ->where('is_page_product', 0)
+            ->whereNotNull('b_product_id')
+            ->where('status', 0)
+            ->update(['status' => 1]);
+
+        return redirect()->back()->with(
+            'success',
+            $updated . ' dropshipping product' . ($updated === 1 ? '' : 's') . ' activated successfully.'
+        );
     }
 
     public function pageProductIndex ()

@@ -29,14 +29,14 @@ function DesignFourHero({ hero, siteName }) {
       <div className="d4-hero-main">
         {main.length ? (
           <Swiper modules={[Navigation, Pagination, Autoplay]} navigation={main.length > 1} pagination={{ clickable: true }} autoplay={{ delay: 4500, disableOnInteraction: false }} loop={main.length > 1}>
-            {main.map((banner) => <SwiperSlide key={banner.id}><Link to="/shop"><img src={banner.imageUrl} alt={`${siteName} offer`} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.style.visibility = 'hidden'; }} /></Link></SwiperSlide>)}
+            {main.map((banner, index) => <SwiperSlide key={banner.id}><Link to="/shop"><img src={banner.imageUrl} alt={`${siteName} offer`} loading={index === 0 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : 'auto'} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.style.visibility = 'hidden'; }} /></Link></SwiperSlide>)}
           </Swiper>
         ) : (
           <div className="d4-hero-empty"><span>WELCOME TO {siteName.toUpperCase()}</span><strong>Natural products for your home.</strong><Link to="/shop">Shop Now <ChevronRightIcon /></Link></div>
         )}
       </div>
       <Link to="/shop" className="d4-hero-side" aria-label={`Shop ${siteName} collection`}>
-        {side ? <img src={side.imageUrl} alt={`${siteName} collection`} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.style.visibility = 'hidden'; }} /> : <div className="d4-hero-side-empty"><StorefrontOutlinedIcon /><strong>Explore the collection</strong></div>}
+        {side ? <img src={side.imageUrl} alt={`${siteName} collection`} loading="eager" fetchPriority="low" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.style.visibility = 'hidden'; }} /> : <div className="d4-hero-side-empty"><StorefrontOutlinedIcon /><strong>Explore the collection</strong></div>}
       </Link>
     </section>
   );

@@ -96,13 +96,16 @@
 .d4-products-section .market-order-now { background:var(--d4-primary); color:#fff; }
 .d4-products-section .market-order-now:hover:not(:disabled) { background:#d9690d; }
 .d4-products-featured .market-products { grid-template-columns:repeat(2,minmax(0,1fr)); }
-.d4-products-featured .market-product { display:grid; grid-template-columns:minmax(0,42%) minmax(0,1fr); align-items:center; column-gap:20px; padding:10px; min-height:255px; }
-.d4-products-featured .market-product-link { grid-column:1 / -1; grid-row:1; display:grid; grid-template-columns:minmax(0,42%) minmax(0,1fr); align-items:center; column-gap:20px; }
-.d4-products-featured .market-product-link .market-product-image { grid-column:1; grid-row:1; }
-.d4-products-featured .market-product-link h3 { grid-column:2; grid-row:1; }
-.d4-products-featured .market-product-prices { grid-column:2; grid-row:2; }
-.d4-products-featured .market-card-actions { grid-column:2; grid-row:3; }
-.d4-products-featured .market-product-trending { top:0; right:0; }
+.d4-products-featured .market-product { display:grid; grid-template-columns:minmax(0,42%) minmax(0,1fr); grid-template-rows:auto auto auto; align-content:center; align-items:center; row-gap:9px; column-gap:22px; padding:14px 16px; min-height:285px; }
+.d4-products-featured .market-product-link { display:contents; }
+.d4-products-featured .market-product-link .market-product-image { grid-column:1; grid-row:1 / span 3; align-self:center; width:100%; aspect-ratio:1; padding:8px; }
+.d4-products-featured .market-product-link h3 { grid-column:2; grid-row:1; align-self:center; min-height:0; margin:0; color:#252b31; font-size:clamp(1rem,1.5vw,1.2rem); font-weight:750; line-height:1.25; }
+.d4-products-featured .market-product-prices { grid-column:2; grid-row:2; align-self:center; margin:0; font-size:1rem; }
+.d4-products-featured .market-card-actions { grid-column:2; grid-row:3; width:100%; }
+.d4-products-featured .market-card-actions-both { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.d4-products-featured .market-card-actions-both .market-add { min-height:43px; font-size:.78rem; }
+.d4-products-featured .market-product-saving { top:12px; left:12px; right:auto; z-index:2; }
+.d4-products-featured .market-product-trending { display:block; position:absolute; top:0; right:0; z-index:3; padding:5px 9px; border-radius:0 9px 0 9px; background:#f44336; color:#fff; font-size:.72rem; font-weight:700; }
 
 .d4-brands-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:22px; }
 .d4-brand-card { display:grid; place-items:center; min-height:86px; padding:14px; border:1px solid #e3e0dc; border-radius:8px; background:#fff; color:var(--d4-ink); }
