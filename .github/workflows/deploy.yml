@@ -56,7 +56,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: masemart-production-deployment
+  group: bhuiyar-hutt-production-deployment
   cancel-in-progress: false
 
 jobs:
@@ -64,10 +64,10 @@ jobs:
     name: Safe incremental FTP deployment
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    if: ${{ false }}
+    if: github.ref == 'refs/heads/main'
 
     env:
-      INITIAL_DEPLOYED_COMMIT: ${{ vars.MASEMART_DEPLOYED_COMMIT }}
+      INITIAL_DEPLOYED_COMMIT: ${{ vars.BHUIYAR_HUTT_DEPLOYED_COMMIT }}
       DEPLOY_DRY_RUN: "true"
 
     steps:
@@ -137,7 +137,20 @@ jobs:
           check_ftp("FTPS login failed.", ftp.login, os.environ["FTP_USERNAME"], os.environ["FTP_PASSWORD"])
           check_ftp("Cannot secure the FTPS data connection.", ftp.prot_p)
 
-          marker = ".masemart-deployed-commit"
+          root = ftp.pwd()
+
+          try:
+              ftp.cwd("public_html")
+              root = ftp.pwd()
+          except ftplib.error_perm:
+              ftp.cwd(root)
+
+          ftp.retrbinary("RETR artisan", lambda _: None)
+          ftp.retrbinary("RETR public/index.php", lambda _: None)
+
+          print("FTP deployment root:", root)
+
+          marker = ".bhuiyar-hutt-deployed-commit"
           buffer = io.BytesIO()
 
           try:
@@ -151,7 +164,7 @@ jobs:
                   raise
               base = os.environ["INITIAL_DEPLOYED_COMMIT"]
               if not base:
-                  print("::error::Deployment marker unavailable. Set MASEMART_DEPLOYED_COMMIT only after verifying the production baseline.")
+                  print("::error::Deployment marker unavailable. Set BHUIYAR_HUTT_DEPLOYED_COMMIT only after verifying the production baseline.")
                   raise SystemExit(1)
 
           ftp.quit()
@@ -544,7 +557,7 @@ jobs:
           ftp.cwd(root)
 
           ftp.storbinary(
-              "STOR .masemart-deployed-commit",
+              "STOR .bhuiyar-hutt-deployed-commit",
               io.BytesIO(
                   (plan["head"] + "\n").encode()
               )
