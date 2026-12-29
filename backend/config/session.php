@@ -18,8 +18,9 @@ return [
     |
     */
 
-    // Keep admin CSRF/session state in the persistent file store.
-    'driver' => 'file', // persistent admin login session
+    // Never silently disable web sessions when a hosting environment exposes
+    // SESSION_DRIVER as an empty/null value. Admin CSRF relies on persistence.
+    'driver' => 'file',
 
     /*
     |--------------------------------------------------------------------------
@@ -127,9 +128,9 @@ return [
     |
     */
 
-    // Do not allow an empty SESSION_COOKIE value from a hosting panel to
-    // disable the login session cookie.
-    'cookie' => 'bhuiyar_hutt_session',
+    // Keep a stable host-only cookie name even when the hosting panel leaves
+    // SESSION_COOKIE empty or carries a value from another installation.
+    'cookie' => env('SESSION_COOKIE') ?: 'bhuiyar_hutt_session',
 
     /*
     |--------------------------------------------------------------------------

@@ -24,17 +24,13 @@ class AdminController extends Controller
 
     public function showAdminLoginForm()
     {
-        // Bhuiyar Hutt production login must always issue its session cookie.
-        // Some shared hosts omit the session Set-Cookie header when the
-        // response is rendered through their PHP handler. Start the session
-        // explicitly and attach the identifier so the login CSRF token can be
-        // matched on the following POST request.
+        // Explicitly issue the session identifier on shared hosting so the
+        // CSRF token generated in the form is available to the login POST.
         $session = request()->session();
         $session->start();
 
         return response()
             ->view('admin.home.auth.admin-login')
-            ->header('X-Bhuiyar-Session', 'controller-live')
             ->withCookie(cookie(
                 'bhuiyar_hutt_session',
                 $session->getId(),
