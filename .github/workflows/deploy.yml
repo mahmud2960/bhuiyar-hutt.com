@@ -51,6 +51,10 @@ on:
         description: 'Confirm site-name.sql was imported into the live database'
         type: boolean
         default: false
+      design4_home_config_imported:
+        description: 'Confirm general_settings.design4_home_config was added to the live database'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -99,6 +103,7 @@ jobs:
           ADMIN_PANEL_LOGO_IMPORTED: ${{ inputs.admin_panel_logo_imported }}
           INCOMPLETE_ORDERS_IMPORTED: ${{ inputs.incomplete_orders_imported }}
           SITE_NAME_IMPORTED: ${{ inputs.site_name_imported }}
+          DESIGN4_HOME_CONFIG_IMPORTED: ${{ inputs.design4_home_config_imported }}
         run: |
           python <<'PY'
           import os
@@ -255,6 +260,9 @@ jobs:
                   ),
                   ("backend/database/migrations/2026_12_28_000002_add_site_name_to_general_settings.php",): (
                       "ffe1eefd3befa67b67b2e9205b6b72bdcd5a2b78", "SITE_NAME_IMPORTED", "Dynamic site branding"
+                  ),
+                  ("backend/database/migrations/2026_12_29_000001_add_design4_home_config_to_general_settings.php",): (
+                      "5b7a924", "DESIGN4_HOME_CONFIG_IMPORTED", "Design No 4 homepage configuration"
                   ),
               }
               release = reviewed_migrations.get(tuple(sorted(migrations)))
