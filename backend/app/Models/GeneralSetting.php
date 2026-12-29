@@ -13,6 +13,7 @@ class GeneralSetting extends Model
         'classic' => 'Classic',
         'market' => 'Market',
         'design3' => 'Design No 3',
+        'design4' => 'Design No 4',
     ];
 
     public const MARKET_PRODUCT_ACTIONS = [
@@ -30,9 +31,139 @@ class GeneralSetting extends Model
 
     protected $guarded = [];
 
-    protected $casts = ['market_home_products' => 'array'];
+    protected $casts = [
+        'market_home_products' => 'array',
+        'design4_home_config' => 'array',
+    ];
 
-    protected $hidden = ['market_home_products'];
+    protected $hidden = ['market_home_products', 'design4_home_config'];
+
+    public static function defaultDesign4HomeConfig(): array
+    {
+        return [
+            'theme' => [
+                'primary_color' => '#f58220',
+                'nav_color' => '#002522',
+                'page_background' => '#fbfaf7',
+                'card_radius' => '8',
+            ],
+            'hero' => [
+                'main_banner_ids' => [],
+                'side_banner_id' => null,
+            ],
+            'sections' => [
+                [
+                    'key' => 'featured_categories',
+                    'type' => 'categories',
+                    'title' => 'Featured Categories',
+                    'visible' => true,
+                    'category_ids' => [],
+                ],
+                [
+                    'key' => 'top_selling',
+                    'type' => 'products',
+                    'title' => 'Top Selling Products',
+                    'visible' => true,
+                    'product_ids' => [],
+                    'variant' => 'featured',
+                    'button_label' => 'View All Items',
+                ],
+                [
+                    'key' => 'brands',
+                    'type' => 'brands',
+                    'title' => 'Our Brands',
+                    'visible' => true,
+                    'brand_ids' => [],
+                ],
+                [
+                    'key' => 'natural_honey',
+                    'type' => 'products',
+                    'title' => 'All Natural Honey',
+                    'visible' => true,
+                    'product_ids' => [],
+                    'variant' => 'standard',
+                    'button_label' => 'View All Items',
+                ],
+                [
+                    'key' => 'combo_deals',
+                    'type' => 'products',
+                    'title' => 'Exclusive Combo Deals',
+                    'visible' => true,
+                    'product_ids' => [],
+                    'variant' => 'combo',
+                    'button_label' => 'View All Combos',
+                ],
+                [
+                    'key' => 'premium_dates',
+                    'type' => 'products',
+                    'title' => 'Premium Dates',
+                    'visible' => true,
+                    'product_ids' => [],
+                    'variant' => 'standard',
+                    'button_label' => 'View All Items',
+                ],
+                [
+                    'key' => 'mid_banner',
+                    'type' => 'banner',
+                    'title' => '',
+                    'visible' => true,
+                    'banner_id' => null,
+                ],
+                [
+                    'key' => 'cooking_essentials',
+                    'type' => 'products',
+                    'title' => 'Cooking Essentials',
+                    'visible' => true,
+                    'product_ids' => [],
+                    'variant' => 'standard',
+                    'button_label' => 'View All Items',
+                ],
+                [
+                    'key' => 'reviews',
+                    'type' => 'reviews',
+                    'title' => 'Customer Reviews',
+                    'visible' => true,
+                    'review_ids' => [],
+                ],
+            ],
+        ];
+    }
+
+    public function activeDesign4HomeConfig(): array
+    {
+        $stored = $this->getAttribute('design4_home_config');
+
+        if (!is_array($stored) || !$stored) {
+            return self::defaultDesign4HomeConfig();
+        }
+
+        $default = self::defaultDesign4HomeConfig();
+
+        $sections = array_map(function (array $section, int $index) use ($default) {
+            $key = (string) ($section['key'] ?? '');
+            $defaultSection = $key !== ''
+                ? collect($default['sections'])->firstWhere('key', $key)
+                : ($default['sections'][$index] ?? null);
+
+            if ($defaultSection) {
+                // Older Design No 4 drafts stored every section as a product
+                // section. Known semantic keys must keep their intended type.
+                $section['type'] = $defaultSection['type'];
+                $section['variant'] = $section['variant'] ?? ($defaultSection['variant'] ?? 'standard');
+                $section['button_label'] = $section['button_label'] ?? ($defaultSection['button_label'] ?? 'View All Items');
+            }
+
+            return $section;
+        }, array_values($stored['sections']), array_keys(array_values($stored['sections'])));
+
+        return [
+            'theme' => array_merge($default['theme'], is_array($stored['theme'] ?? null) ? $stored['theme'] : []),
+            'hero' => array_merge($default['hero'], is_array($stored['hero'] ?? null) ? $stored['hero'] : []),
+            'sections' => is_array($stored['sections'] ?? null) && count($stored['sections'])
+                ? array_values($sections)
+                : $default['sections'],
+        ];
+    }
 
     public function activeStorefrontTheme(): string
     {

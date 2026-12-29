@@ -220,6 +220,12 @@ Route::get(
         ->middleware('isAdmin:super')->name('admin.storefront-theme.update');
     Route::post('/admin/storefront-theme/market-home', [\App\Http\Controllers\Admin\StorefrontThemeController::class, 'updateMarketHome'])
         ->middleware('isAdmin:super')->name('admin.storefront-theme.market-home');
+    Route::get('/admin/storefront-design4', [\App\Http\Controllers\Admin\StorefrontDesignFourController::class, 'edit'])
+        ->middleware('isAdmin:super')->name('admin.storefront-design4');
+    Route::post('/admin/storefront-design4', [\App\Http\Controllers\Admin\StorefrontDesignFourController::class, 'update'])
+        ->middleware('isAdmin:super')->name('admin.storefront-design4.update');
+    Route::post('/admin/storefront-design4/banners', [\App\Http\Controllers\Admin\StorefrontDesignFourController::class, 'uploadBanners'])
+        ->middleware('isAdmin:super')->name('admin.storefront-design4.banners.upload');
 
     Route::get('/admin/gtm', [\App\Http\Controllers\Admin\SettingController::class, 'gtmForm']);
     Route::post('/admin/gtm/store', [\App\Http\Controllers\Admin\SettingController::class, 'gtmStore'])->name('admin.gtm.store');

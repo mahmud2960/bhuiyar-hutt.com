@@ -33,6 +33,8 @@
                                                     The original {{ $siteName }} storefront.
                                                 @elseif ($key === 'market')
                                                     Dark navigation, split banners and compact product cards.
+                                                @elseif ($key === 'design4')
+                                                    A fully editable grocery storefront with dynamic sections, banners and reviews.
                                                 @else
                                                     A polished catalogue storefront with live search and mobile shopping navigation.
                                                 @endif

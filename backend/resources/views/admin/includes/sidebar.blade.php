@@ -632,7 +632,7 @@
     </li>
     @endif
 
-    <li class="{{ request()->is('settings', 'slider/*', 'banner/*', 'blog/*') || request()->routeIs('admin.storefront-theme*') ? 'mm-active' : '' }}">
+    <li class="{{ request()->is('settings', 'slider/*', 'banner/*', 'blog/*') || request()->routeIs('admin.storefront-theme*', 'admin.storefront-design4*') ? 'mm-active' : '' }}">
         <a class="has-arrow" href="javascript:;">
             <div class="parent-icon"><i class="bx bx-store"></i></div>
             <div class="menu-title">Storefront</div>
@@ -647,6 +647,11 @@
                 <li class="{{ request()->routeIs('admin.storefront-theme*') ? 'mm-active' : '' }}">
                     <a href="{{ route('admin.storefront-theme') }}">
                         <i class="bx bx-right-arrow-alt"></i>Storefront Design
+                    </a>
+                </li>
+                <li class="{{ request()->routeIs('admin.storefront-design4*') ? 'mm-active' : '' }}">
+                    <a href="{{ route('admin.storefront-design4') }}">
+                        <i class="bx bx-right-arrow-alt"></i>Design No 4 Homepage
                     </a>
                 </li>
             @endif

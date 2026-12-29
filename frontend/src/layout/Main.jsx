@@ -7,8 +7,10 @@ import BackToTop from '../component/ui/BackToTop';
 import PageTracking from '../component/analytics/PageTracking';
 import MarketHeader from '../component/market/MarketHeader';
 import DesignThreeHeader from '../component/design-three/DesignThreeHeader';
+import DesignFourHeader from '../component/design-four/DesignFourHeader';
 import { useCountCartsQuery, useGeneralDataQuery } from '../redux/features/api';
 import '../component/market/market.css';
+import '../component/design-four/design-four.css';
 
 const Main = () => {
   const topRef = useRef(null);
@@ -57,9 +59,10 @@ const Main = () => {
   }, [faviconUrl]);
 
   const isDesignThree = settings?.storefront_theme === 'design3';
+  const isDesignFour = settings?.storefront_theme === 'design4';
 
   const isMarket =
-    settings?.storefront_theme === 'market' || isDesignThree;
+    settings?.storefront_theme === 'market' || isDesignThree || isDesignFour;
 
   if (isLoading) {
     return (
@@ -73,7 +76,7 @@ const Main = () => {
     <div
       className={
         isMarket
-          ? `storefront-layout market-store relative${isDesignThree ? ' design-three-store' : ''}${isCheckout ? ' market-store-checkout' : ''}`
+          ? `storefront-layout market-store relative${isDesignThree ? ' design-three-store' : ''}${isDesignFour ? ' design-four-store' : ''}${isCheckout ? ' market-store-checkout' : ''}`
           : 'storefront-layout relative'
       }
     >
@@ -83,7 +86,12 @@ const Main = () => {
 
       {!isOrderTracking && <PageTracking />}
 
-      {isDesignThree ? (
+      {isDesignFour ? (
+        <DesignFourHeader
+          settings={settings}
+          cartCount={cartCount}
+        />
+      ) : isDesignThree ? (
         <DesignThreeHeader
           settings={settings}
           cartCount={cartCount}
@@ -98,8 +106,10 @@ const Main = () => {
       )}
 
       <div
-        className={
-          isDesignThree
+          className={
+            isDesignFour
+            ? 'design-four-page market-page'
+            : isDesignThree
             ? 'design-three-page market-page'
             : isMarket
               ? 'market-shell market-page'
@@ -110,6 +120,7 @@ const Main = () => {
           context={{
             isMarket,
             isDesignThree,
+            isDesignFour,
             marketProductActions: settings?.market_product_actions,
             siteName: settings?.site_name || 'Masemart',
           }}

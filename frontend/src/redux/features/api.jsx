@@ -136,6 +136,10 @@ export const Api = baseApi.injectEndpoints({
       query: () => '/home-sliders',
     }),
 
+    getDesignFourHome: builder.query({
+      query: () => '/design4-home',
+    }),
+
     getAbout: builder.query({
       query: () => '/about-us',
     }),
@@ -170,6 +174,7 @@ export const {
   useGetTypeProductsQuery,
   useGetProductsQuery,
   useGetSlidersQuery,
+  useGetDesignFourHomeQuery,
   useGeneralDataQuery,
   useGetCartsProductsQuery,
   useGetCategoriesQuery,

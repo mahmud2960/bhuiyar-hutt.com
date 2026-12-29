@@ -64,7 +64,7 @@ const money = (value) =>
   })}`;
 
 const Products = ({ products, trending = false }) => {
-  const { isMarket, isDesignThree, marketProductActions } = useOutletContext() ?? {};
+  const { isMarket, isDesignThree, isDesignFour, marketProductActions } = useOutletContext() ?? {};
   const showBothMarketActions = marketProductActions === 'both';
   const showMarketCart = marketProductActions !== 'order';
   const showMarketOrder = showBothMarketActions || marketProductActions === 'order';
@@ -359,12 +359,21 @@ const Products = ({ products, trending = false }) => {
 
             if (isMarket) {
               return (
-                <article key={product.id || index} className={`market-product${isDesignThree ? ' design-three-product' : ''}`}>
+                <article key={product.id || index} className={`market-product${isDesignThree ? ' design-three-product' : ''}${isDesignFour ? ' design-four-product' : ''}`}>
                   {trending && <span className="market-product-trending">Trending</span>}
                   {discountPercent > 0 && <span className="market-product-saving market-product-image-saving">Save {discountPercent}%</span>}
                   <Link to={getProductUrl(product)} className="market-product-link">
                     <div className="market-product-image">
-                      {product.imageUrl && <img src={product.imageUrl} alt="" loading="lazy" />}
+                      {product.imageUrl && <img
+                        src={product.imageUrl}
+                        alt=""
+                        loading="lazy"
+                        onError={(event) => {
+                          if (!isDesignFour || event.currentTarget.dataset.fallbackApplied) return;
+                          event.currentTarget.dataset.fallbackApplied = 'true';
+                          event.currentTarget.src = `${import.meta.env.BASE_URL}images/product-image.jpg`;
+                        }}
+                      />}
                     </div>
                     <h3>{product.name}</h3>
                   </Link>

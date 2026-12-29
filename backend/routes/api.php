@@ -77,6 +77,7 @@ Route::get('/gtm', [GeneralDataController::class, 'gtm']);
 Route::get('/general-data', [GeneralDataController::class, 'getSettings']);
 Route::get('/categories', [GeneralDataController::class, 'getCategories']);
 Route::get('/home-sliders', [GeneralDataController::class, 'getSliders']);
+Route::get('/design4-home', [\App\Http\Controllers\Api\StorefrontDesignFourController::class, 'index']);
 Route::get('/about-us', [GeneralDataController::class, 'aboutUs']);
 Route::get('/privacy-policy', [GeneralDataController::class, 'privacyPolicy']);
 Route::get('/terms-conditions', [GeneralDataController::class, 'termsConditions']);

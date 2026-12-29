@@ -9,19 +9,24 @@ import Title from '../component/helmet/Title';
 import { useGetTypeProductsQuery } from '../redux/features/api';
 import RegularProducts from '../component/home/RegularProducts';
 import MarketHome from '../component/market/MarketHome';
+import DesignFourHome from '../component/design-four/DesignFourHome';
 
 const Home = () => {
-  const { isMarket, isDesignThree, siteName = 'Masemart' } = useOutletContext() ?? {};
+  const { isMarket, isDesignThree, isDesignFour, siteName = 'Masemart' } = useOutletContext() ?? {};
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
 
-  const { data, isLoading } = useGetTypeProductsQuery();
+  const { data, isLoading } = useGetTypeProductsQuery(undefined, { skip: isDesignFour });
 
   const hotProducts = data?.data?.hotProducts;
   const discountProducts = data?.data?.discountProducts;
   const regularProducts = data?.data?.regularProducts;
   const newProducts = data?.data?.newProducts;
+
+  if (isDesignFour) {
+    return <DesignFourHome siteName={siteName} />;
+  }
 
   if (isMarket) {
     return <div className={isDesignThree ? 'design-three-home' : ''}><MarketHome groups={data?.data} isLoading={isLoading} designThree={isDesignThree} /></div>;
