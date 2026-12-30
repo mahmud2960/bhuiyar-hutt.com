@@ -81,6 +81,10 @@ const CartVariantModal = ({
     ] = useUpdateCartVariantMutation();
 
     const product = productResponse?.data?.product;
+    const cartItemId = cartItem?.id;
+    const cartItemColor = cartItem?.color || '';
+    const cartItemSize = cartItem?.size || '';
+    const cartItemQuantity = Math.max(1, Number(cartItem?.qty) || 1);
     const options = useMemo(
         () => getOptions(product),
         [product]
@@ -89,17 +93,17 @@ const CartVariantModal = ({
     // Restore the item's current selections each time
     // a different cart item is opened.
     useEffect(() => {
-        if (!isOpen || !cartItem) return;
+        if (!isOpen || !cartItemId) return;
 
-        setSelectedColor(cartItem.color || '');
-        setSelectedSize(cartItem.size || '');
-        setQuantity(Math.max(1, Number(cartItem.qty) || 1));
+        setSelectedColor(cartItemColor);
+        setSelectedSize(cartItemSize);
+        setQuantity(cartItemQuantity);
     }, [
         isOpen,
-        cartItem?.id,
-        cartItem?.color,
-        cartItem?.size,
-        cartItem?.qty,
+        cartItemId,
+        cartItemColor,
+        cartItemSize,
+        cartItemQuantity,
     ]);
 
     useEffect(() => {

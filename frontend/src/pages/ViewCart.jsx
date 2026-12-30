@@ -19,6 +19,8 @@ import {
   useUpdateCartMutation,
 } from '../redux/features/api';
 
+const EMPTY_CARTS = [];
+
 const ViewCart = () => {
   const [updatingId, setUpdatingId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
@@ -26,7 +28,6 @@ const ViewCart = () => {
   const {
     data: cartResponse,
     isLoading,
-    isFetching,
     isError,
     refetch,
   } = useGetCartsProductsQuery();
@@ -34,7 +35,7 @@ const ViewCart = () => {
   const [deleteCart] = useDeleteCartMutation();
   const [updateCart] = useUpdateCartMutation();
 
-  const carts = cartResponse?.data?.carts || [];
+  const carts = cartResponse?.data?.carts || EMPTY_CARTS;
   const subTotal = Number(cartResponse?.data?.subTotal || 0);
 
   useEffect(() => {
@@ -78,7 +79,7 @@ const ViewCart = () => {
         items,
       },
     });
-  }, [cartResponse]);
+  }, [cartResponse, carts, subTotal]);
 
   // Update Cart Quantity
   const handleUpdateQuantity = async (item, change) => {

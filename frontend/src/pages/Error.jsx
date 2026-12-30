@@ -1,5 +1,4 @@
 import { Button } from '@mui/material';
-import React from 'react';
 import { Link } from 'react-router-dom';
 import Title from '../component/helmet/Title';
 import PageTracking from '../component/analytics/PageTracking';

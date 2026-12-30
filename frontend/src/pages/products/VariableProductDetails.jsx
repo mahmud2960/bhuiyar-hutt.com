@@ -222,7 +222,13 @@ const VariableProductDetails = () => {
         ],
       },
     });
-  }, [product?.id]);
+  }, [
+    product?.id,
+    product?.name,
+    product?.category?.name,
+    product?.discount_price,
+    product?.regular_price,
+  ]);
 
   const showThumbnailSlide = (index) => {
     if (

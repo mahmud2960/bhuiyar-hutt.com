@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import DOMPurify from 'dompurify';
 import Title from '../../component/helmet/Title';
 import { usePrivacyPolicyQuery } from '../../redux/features/api';

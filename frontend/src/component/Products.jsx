@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate, useOutletContext } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
@@ -112,14 +112,14 @@ const Products = ({ products, trending = false }) => {
       ? `/variable-details/${product?.slug}`
       : `/product-details/${product?.slug}`;
 
-  const closeModal = () => {
+  const closeModal = useCallback(() => {
     if (saving) return;
 
     setModalProduct(null);
     setSelectedColor('');
     setSelectedSize('');
     setQuantity(1);
-  };
+  }, [saving]);
 
   useEffect(() => {
     if (!modalProduct) return;
@@ -139,7 +139,7 @@ const Products = ({ products, trending = false }) => {
       document.body.style.overflow = oldOverflow;
       document.removeEventListener('keydown', handleEscape);
     };
-  }, [modalProduct, saving]);
+  }, [closeModal, modalProduct, saving]);
 
   const submitCart = async (
     product,

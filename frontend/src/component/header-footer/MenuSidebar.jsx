@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import CancelIcon from '@mui/icons-material/Cancel';
@@ -12,9 +12,8 @@ import {
 const MenuSidebar = ({ isOpen, setIsOpen }) => {
   const [category, setCategory] = useState('');
 
-  const { data: generalData, isLoading } = useGeneralDataQuery();
-  const { data: categories, isLoading: isCategoriesLoading } =
-    useGetCategoriesQuery();
+  const { data: generalData } = useGeneralDataQuery();
+  const { data: categories } = useGetCategoriesQuery();
 
   const sidebarRef = useRef();
 

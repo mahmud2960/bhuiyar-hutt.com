@@ -1,4 +1,3 @@
-import React from 'react';
 import CurrencyExchangeIcon from '@mui/icons-material/CurrencyExchange';
 import DeliveryDiningIcon from '@mui/icons-material/DeliveryDining';
 import PaymentsIcon from '@mui/icons-material/Payments';

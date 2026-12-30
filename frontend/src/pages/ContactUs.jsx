@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 
 import Title from '../component/helmet/Title';
@@ -17,8 +17,6 @@ const ContactUs = () => {
     register,
     handleSubmit,
     reset,
-    // eslint-disable-next-line no-unused-vars
-    formState: { error },
   } = useForm();
 
   const { data } = useGeneralDataQuery();
@@ -30,7 +28,7 @@ const ContactUs = () => {
       toast.success(res?.data?.message);
       reset();
       // eslint-disable-next-line no-empty
-    } catch (error) {}
+    } catch {}
   };
 
   return (

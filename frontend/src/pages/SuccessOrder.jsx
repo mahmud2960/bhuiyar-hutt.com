@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Title from '../component/helmet/Title';
 import { useGetOrderQuery } from '../redux/features/api';
@@ -6,7 +6,7 @@ import { useGetOrderQuery } from '../redux/features/api';
 const SuccessOrder = () => {
   const { id } = useParams();
 
-  const { data, isLoading } = useGetOrderQuery(id);
+  const { isLoading } = useGetOrderQuery(id);
 
   useEffect(() => {
     window.scrollTo(0, 0);

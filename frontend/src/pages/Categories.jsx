@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import CategoriesComponent from '../component/CategoriesComponent';
 import Title from '../component/helmet/Title';
 import { useGetCategoriesQuery } from '../redux/features/api';

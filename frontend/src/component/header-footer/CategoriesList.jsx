@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Card } from '@mui/material';
 import { useGetCategoriesQuery } from '../../redux/features/api';

@@ -173,7 +173,7 @@ const ProductDetails = () => {
         ],
       },
     });
-  }, [product?.id, price]);
+  }, [product?.id, product?.name, product?.category?.name, price]);
 
   // Validate selected product variants
   const validateVariants = () => {

@@ -1,4 +1,6 @@
 
+/* eslint-disable react-refresh/only-export-components -- RTK Query generated hooks are intentionally exported from this API module. */
+
 import { baseApi } from './base-api';
 
 export const Api = baseApi.injectEndpoints({
