@@ -266,7 +266,7 @@ jobs:
                       "bf345f5c1ca4b1ab3510243cb2cbde9e333061e3", "ADMIN_PANEL_LOGO_IMPORTED", "Admin panel logo"
                   ),
                   ("backend/database/migrations/2026_12_31_000001_add_branding_logo_to_general_settings.php",): (
-                      "7f0177a", "BRANDING_LOGO_IMPORTED", "Storefront branding logo"
+                      "3e9f02f", "BRANDING_LOGO_IMPORTED", "Storefront branding logo"
                   ),
                   ("backend/database/migrations/2026_12_27_000001_create_incomplete_orders_table.php",): (
                       "0b50c97a9044e0e2f1c8e0129dbad9157be2922b", "INCOMPLETE_ORDERS_IMPORTED", "Incomplete order recovery"
