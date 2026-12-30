@@ -21,6 +21,7 @@ use Illuminate\Http\Request;
 use Intervention\Image\Facades\Image;
 use File;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Schema;
 
 class SettingController extends Controller
 {
@@ -358,6 +359,7 @@ class SettingController extends Controller
             'site_name' => ['required', 'string', 'max:120'],
             'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'admin_logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'branding_logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ]);
 
         $general_setting = GeneralSetting::first();
@@ -396,6 +398,28 @@ class SettingController extends Controller
             $adminLogo = 'admin-'.Str::uuid().'.'.$request->file('admin_logo')->getClientOriginalExtension();
             $request->file('admin_logo')->move($directory, $adminLogo);
             $general_setting->admin_logo = $adminLogo;
+        }
+
+        if (Schema::hasColumn('general_settings', 'branding_logo')
+            && Schema::hasColumn('general_settings', 'branding_logo_enabled')) {
+            if ($request->hasFile('branding_logo')) {
+                $directory = public_path('setting/branding');
+                File::ensureDirectoryExists($directory);
+
+                if (filled($general_setting->branding_logo)) {
+                    $currentLogo = $directory.'/'.basename($general_setting->branding_logo);
+
+                    if (File::exists($currentLogo)) {
+                        File::delete($currentLogo);
+                    }
+                }
+
+                $brandingLogo = 'branding-'.Str::uuid().'.'.$request->file('branding_logo')->getClientOriginalExtension();
+                $request->file('branding_logo')->move($directory, $brandingLogo);
+                $general_setting->branding_logo = $brandingLogo;
+            }
+
+            $general_setting->branding_logo_enabled = $request->boolean('branding_logo_enabled');
         }
 
         $general_setting->phone = $request->phone;

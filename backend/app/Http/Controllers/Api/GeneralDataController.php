@@ -19,6 +19,7 @@ use App\Models\Setting;
 use App\Models\TermsCondition;
 use App\Support\SiteBrand;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 
 class GeneralDataController extends Controller
@@ -43,6 +44,23 @@ class GeneralDataController extends Controller
             if (filled($settings->logo)) {
                 $settings->setAttribute('logo_url', url('setting/'.rawurlencode(basename($settings->logo))));
             }
+
+            $brandingLogoReady = Schema::hasColumn('general_settings', 'branding_logo')
+                && Schema::hasColumn('general_settings', 'branding_logo_enabled');
+            $brandingLogoFile = filled($settings->getAttribute('branding_logo'))
+                ? public_path('setting/branding/'.basename($settings->getAttribute('branding_logo')))
+                : null;
+            $brandingLogoEnabled = $brandingLogoReady
+                && (bool) $settings->getAttribute('branding_logo_enabled')
+                && $brandingLogoFile
+                && is_file($brandingLogoFile);
+            $settings->setAttribute('branding_logo_enabled', $brandingLogoEnabled);
+            $settings->setAttribute(
+                'branding_logo_url',
+                $brandingLogoEnabled
+                    ? url('setting/branding/'.rawurlencode(basename($settings->getAttribute('branding_logo'))))
+                    : null
+            );
 
             return response()->json([
                 'error' => false,

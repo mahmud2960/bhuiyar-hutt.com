@@ -33,6 +33,12 @@ const Footer = ({ market = false }) => {
               />
             </Link>
 
+            {general?.branding_logo_enabled && general?.branding_logo_url && (
+              <Link to="/" className="storefront-branding-footer-logo" aria-label={siteName + ' branding logo'}>
+                <img src={general.branding_logo_url} alt={siteName + ' branding logo'} />
+              </Link>
+            )}
+
             <p className="mt-4 text-sm leading-6 text-white/70">
               {siteName} brings quality products, secure shopping and fast delivery for customers across Bangladesh.
             </p>

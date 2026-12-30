@@ -34,6 +34,7 @@ class GeneralSetting extends Model
     protected $casts = [
         'market_home_products' => 'array',
         'design4_home_config' => 'array',
+        'branding_logo_enabled' => 'boolean',
     ];
 
     protected $hidden = ['market_home_products', 'design4_home_config'];

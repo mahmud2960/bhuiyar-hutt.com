@@ -28,6 +28,7 @@ import CartDropdown from './CartDropdown';
 import FloatingCartButton from './FloatingCartButton';
 import MenuSidebar from './MenuSidebar';
 import CategoriesList from './CategoriesList';
+import BrandingLogo from './BrandingLogo';
 
 import {
   useGeneralDataQuery,
@@ -344,6 +345,12 @@ const Navbar = ({ cartCount }) => {
                 {/* Desktop Menu */}
                 <ul className="col-start-2 flex items-center justify-center gap-1.5 lg:gap-2.5">
                   {desktopLinks.map(({ label, path, Icon, reloadDocument }) => (
+                    <React.Fragment key={path}>
+                      {label === 'Track Order' && (
+                        <li>
+                          <BrandingLogo settings={data?.generalData} className="classic-branding-logo classic-branding-logo-desktop" alt="Branding logo" />
+                        </li>
+                      )}
                     <li key={path}>
                       <NavLink
                         to={path}
@@ -354,6 +361,7 @@ const Navbar = ({ cartCount }) => {
                         <span>{label}</span>
                       </NavLink>
                     </li>
+                    </React.Fragment>
                   ))}
                 </ul>
               </div>
@@ -382,6 +390,7 @@ const Navbar = ({ cartCount }) => {
 
                 {/* Mobile Controls */}
                 <div className="flex shrink-0 items-center gap-4">
+                  <BrandingLogo settings={data?.generalData} className="classic-branding-logo classic-branding-logo-mobile" alt="Branding logo" />
                   <button
                     type="button"
                     onClick={toggleCart}

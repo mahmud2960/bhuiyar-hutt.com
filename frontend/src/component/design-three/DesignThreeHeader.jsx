@@ -14,6 +14,7 @@ import Drawer from '@mui/material/Drawer';
 import { useGetCategoriesQuery } from '../../redux/features/api';
 import CartDropdown from '../header-footer/CartDropdown';
 import FloatingCartButton from '../header-footer/FloatingCartButton';
+import BrandingLogo from '../header-footer/BrandingLogo';
 import MarketSearch from '../market/MarketSearch';
 
 export default function DesignThreeHeader({ settings, cartCount }) {
@@ -55,9 +56,11 @@ export default function DesignThreeHeader({ settings, cartCount }) {
           </Link>
           <MarketSearch key={location.key} mobileOpen={mobileSearch} onMobileClose={() => setSearchLocation(null)} />
           <div className="d3-utilities">
+            <BrandingLogo settings={settings} className="d3-branding-logo d3-branding-logo-desktop" alt="Branding logo" />
             <Link to="/order/track" reloadDocument><LocalShippingOutlinedIcon /><span>Track Order</span></Link>
             <Link to="/shop"><StorefrontOutlinedIcon /><span>Shop</span></Link>
             <button type="button" className="d3-mobile-search" onClick={() => setSearchLocation(mobileSearch ? null : location.key)}><SearchIcon /><span>Search</span></button>
+            <BrandingLogo settings={settings} className="d3-branding-logo d3-branding-logo-mobile" alt="Branding logo" />
             <button type="button" className="d3-cart-button" onClick={openCart} aria-label={`Cart${cartCount === undefined ? '' : `, ${cartCount} items`}`}>
               <span className="market-cart-icon"><ShoppingBagOutlinedIcon />{cartCount !== undefined && <span className="market-count">{cartCount}</span>}</span><span>Cart</span>
             </button>

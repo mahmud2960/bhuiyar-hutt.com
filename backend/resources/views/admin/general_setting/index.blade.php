@@ -94,6 +94,24 @@
                                                     <span class="badge bg-secondary">No separate admin logo uploaded</span>
                                                 @endif
                                             </div>
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label style="padding-bottom: 5px;font-weight: 600;font-size: 15px;letter-spacing: 1px;">Branding Logo (Header &amp; Footer)</label>
+                                                    <input type="file" name="branding_logo" id="branding_logo" class="form-control" accept="image/png,image/jpeg,image/webp"><br>
+                                                    <small class="d-block text-muted mb-2">This separate logo appears beside Track Order on desktop, beside Cart on mobile, and in the storefront footer. Recommended size: 256 × 256 px.</small>
+                                                    <span style="color: red">{{ $errors->first('branding_logo') }}</span>
+                                                </div>
+                                                @if (filled($general_setting->branding_logo))
+                                                    <img src="{{ asset('setting/branding/'.$general_setting->branding_logo) }}" height="72" width="72" style="object-fit:contain;border-radius:12px" alt="Current branding logo">
+                                                @else
+                                                    <span class="badge bg-secondary">No branding logo uploaded</span>
+                                                @endif
+                                                <div class="form-check mt-2">
+                                                    <input type="hidden" name="branding_logo_enabled" value="0">
+                                                    <input class="form-check-input" type="checkbox" name="branding_logo_enabled" value="1" id="branding_logo_enabled" {{ old('branding_logo_enabled', $general_setting->branding_logo_enabled ?? true) ? 'checked' : '' }}>
+                                                    <label class="form-check-label" for="branding_logo_enabled">Show branding logo on storefront</label>
+                                                </div>
+                                            </div>
                                         </div>
                                         <div class="col-md-12">
                                             <div class="form-group">
