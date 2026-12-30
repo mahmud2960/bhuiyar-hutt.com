@@ -43,6 +43,10 @@ on:
         description: 'Confirm admin-panel-logo.sql was imported into the live Masemart database'
         type: boolean
         default: false
+      branding_logo_imported:
+        description: 'Confirm branding-logo.sql was imported into the live database'
+        type: boolean
+        default: false
       incomplete_orders_imported:
         description: 'Confirm incomplete-orders.sql was imported into the live Masemart database'
         type: boolean
@@ -105,6 +109,7 @@ jobs:
           MARKET_HOME_PRODUCTS_IMPORTED: ${{ inputs.market_home_products_imported }}
           GA4_SERVER_TRACKING_IMPORTED: ${{ inputs.ga4_server_tracking_imported }}
           ADMIN_PANEL_LOGO_IMPORTED: ${{ inputs.admin_panel_logo_imported }}
+          BRANDING_LOGO_IMPORTED: ${{ inputs.branding_logo_imported }}
           INCOMPLETE_ORDERS_IMPORTED: ${{ inputs.incomplete_orders_imported }}
           SITE_NAME_IMPORTED: ${{ inputs.site_name_imported }}
           DESIGN4_HOME_CONFIG_IMPORTED: ${{ inputs.design4_home_config_imported }}
@@ -259,6 +264,9 @@ jobs:
                   ),
                   ("backend/database/migrations/2026_12_21_000001_add_admin_logo_to_general_settings.php",): (
                       "bf345f5c1ca4b1ab3510243cb2cbde9e333061e3", "ADMIN_PANEL_LOGO_IMPORTED", "Admin panel logo"
+                  ),
+                  ("backend/database/migrations/2026_12_31_000001_add_branding_logo_to_general_settings.php",): (
+                      "7f0177a", "BRANDING_LOGO_IMPORTED", "Storefront branding logo"
                   ),
                   ("backend/database/migrations/2026_12_27_000001_create_incomplete_orders_table.php",): (
                       "0b50c97a9044e0e2f1c8e0129dbad9157be2922b", "INCOMPLETE_ORDERS_IMPORTED", "Incomplete order recovery"
