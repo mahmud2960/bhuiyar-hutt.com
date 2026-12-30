@@ -65,6 +65,7 @@
 			font-weight: 900;
 			letter-spacing: .7px;
 			margin-bottom: 5px;
+			color: #fff;
 		}
 
 		.mm-loader-box p {
