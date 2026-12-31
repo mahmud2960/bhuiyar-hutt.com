@@ -12,7 +12,6 @@ import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
 import { useGetCategoriesQuery, useGetDesignFourHomeQuery } from '../../redux/features/api';
 import CartDropdown from '../header-footer/CartDropdown';
 import FloatingCartButton from '../header-footer/FloatingCartButton';
-import BrandingLogo from '../header-footer/BrandingLogo';
 import MarketSearch from '../market/MarketSearch';
 
 export default function DesignFourHeader({ settings, cartCount }) {
@@ -54,9 +53,7 @@ export default function DesignFourHeader({ settings, cartCount }) {
           </Link>
           <MarketSearch key={location.key} mobileOpen={mobileSearch} onMobileClose={() => setSearchLocation(null)} />
           <div className="d4-utilities">
-            <BrandingLogo settings={settings} className="d4-branding-logo d4-branding-logo-desktop" alt="Branding logo" />
             <Link to="/order/track" reloadDocument><LocalShippingOutlinedIcon /><span>Track Order</span></Link>
-            <BrandingLogo settings={settings} className="d4-branding-logo d4-branding-logo-mobile" alt="Branding logo" />
             <button type="button" className="d4-cart-button" onClick={openCart} aria-expanded={cartOpen} aria-label={`Cart${cartCount === undefined ? '' : `, ${cartCount} items`}`}>
               <span className="market-cart-icon"><ShoppingCartOutlinedIcon />{cartCount !== undefined && <span className="market-count">{cartCount}</span>}</span><span>Cart</span>
             </button>

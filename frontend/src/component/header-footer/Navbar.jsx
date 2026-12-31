@@ -28,7 +28,7 @@ import CartDropdown from './CartDropdown';
 import FloatingCartButton from './FloatingCartButton';
 import MenuSidebar from './MenuSidebar';
 import CategoriesList from './CategoriesList';
-import BrandingLogo from './BrandingLogo';
+
 
 import {
   useGeneralDataQuery,
@@ -348,7 +348,6 @@ const Navbar = ({ cartCount }) => {
                     <React.Fragment key={path}>
                       {label === 'Track Order' && (
                         <li>
-                          <BrandingLogo settings={data?.generalData} className="classic-branding-logo classic-branding-logo-desktop" alt="Branding logo" />
                         </li>
                       )}
                     <li key={path}>
@@ -390,7 +389,6 @@ const Navbar = ({ cartCount }) => {
 
                 {/* Mobile Controls */}
                 <div className="flex shrink-0 items-center gap-4">
-                  <BrandingLogo settings={data?.generalData} className="classic-branding-logo classic-branding-logo-mobile" alt="Branding logo" />
                   <button
                     type="button"
                     onClick={toggleCart}

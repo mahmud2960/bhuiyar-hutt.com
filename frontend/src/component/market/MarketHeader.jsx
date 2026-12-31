@@ -11,7 +11,6 @@ import Drawer from '@mui/material/Drawer';
 import { useGetCategoriesQuery } from '../../redux/features/api';
 import CartDropdown from '../header-footer/CartDropdown';
 import FloatingCartButton from '../header-footer/FloatingCartButton';
-import BrandingLogo from '../header-footer/BrandingLogo';
 import MarketSearch from './MarketSearch';
 
 export default function MarketHeader({ settings, cartCount }) {
@@ -49,9 +48,7 @@ export default function MarketHeader({ settings, cartCount }) {
           </Link>
           <MarketSearch key={location.key} mobileOpen={mobileSearch} onMobileClose={() => setSearchLocation(null)} />
           <div className="market-utilities">
-            <BrandingLogo settings={settings} className="market-branding-logo market-branding-logo-desktop" alt="Branding logo" />
             <Link to="/order/track" reloadDocument><LocalShippingOutlinedIcon /><span>Track Order</span></Link>
-            <BrandingLogo settings={settings} className="market-branding-logo market-branding-logo-mobile" alt="Branding logo" />
             <button type="button" onClick={openCart} aria-expanded={cartOpen} aria-label={cartCount === undefined ? 'Cart' : `Cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`}>
               <span className="market-cart-icon"><ShoppingBagOutlinedIcon />{cartCount !== undefined && <span className="market-count">{cartCount}</span>}</span>
               <span>Cart</span>

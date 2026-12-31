@@ -136,7 +136,7 @@
   .design-four-store .d4-header-main { width:100%; grid-template-columns:44px 1fr 44px; gap:5px; min-height:48px; padding:0 8px; }
   .d4-mobile-menu { display:grid; place-items:center; width:44px; height:44px; }.d4-mobile-menu svg { font-size:25px; }
   .d4-logo { grid-column:2; justify-self:center; }.d4-logo img { max-width:min(39vw,150px); max-height:34px; }
-  .d4-utilities { grid-column:3; justify-self:end; gap:0; }.d4-utilities > :is(a,button) { display:none; }.d4-branding-logo-mobile { display:inline-flex; width:34px; height:34px; }.d4-utilities .d4-cart-button { display:flex; min-width:44px; font-size:0; }.d4-utilities .d4-cart-button svg { font-size:24px; }.d4-mobile-search { display:none; }
+  .d4-utilities { grid-column:3; justify-self:end; gap:0; }.d4-utilities > :is(a,button) { display:none; }.d4-utilities .d4-cart-button { display:flex; min-width:44px; font-size:0; }.d4-utilities .d4-cart-button svg { font-size:24px; }.d4-mobile-search { display:none; }
   .design-four-store .market-search { display:none; grid-column:1 / -1; grid-row:2; margin:0 0 8px; }.design-four-store .market-search.market-search-mobile-open { display:flex; }
   .d4-category-nav { display:none; }
   .d4-mobile-nav { position:fixed; inset:auto 0 0; z-index:42; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); padding-bottom:env(safe-area-inset-bottom,0px); background:var(--d4-primary); color:#fff; box-shadow:0 -3px 14px rgba(81,36,8,.13); }
